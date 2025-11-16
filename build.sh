@@ -161,7 +161,15 @@ log "✓ Autoloader otimizado"
 # 8. Configurar Permissões
 # ============================================
 log "🔐 Configurando permissões..."
-chmod -R 755 storage bootstrap/cache
+# Garante que as pastas existem
+mkdir -p storage/framework/sessions
+mkdir -p storage/framework/views
+mkdir -p storage/framework/cache
+mkdir -p storage/logs
+mkdir -p bootstrap/cache
+
+# Define permissões corretas
+chmod -R 775 storage bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache 2>/dev/null || warning "Não foi possível alterar owner (pode precisar de sudo)"
 log "✓ Permissões configuradas"
 
