@@ -55,9 +55,9 @@ return new class extends Migration
             $table->timestamps();
             
             // Índices para melhor performance
-            $table->index('data_resultado');
-            $table->index('hora_resultado');
-            $table->index(['data_resultado', 'hora_resultado', 'tipo_sorteio']);
+            $table->index('data_resultado', 'idx_bicho_data');
+            $table->index('hora_resultado', 'idx_bicho_hora');
+            $table->index(['data_resultado', 'hora_resultado', 'tipo_sorteio'], 'idx_bicho_data_hora_tipo');
         });
     }
 
