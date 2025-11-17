@@ -42,6 +42,9 @@
     <div class="max-w-7xl mx-auto">
         <!-- Cabeçalho -->
         <div class="mb-8">
+            <div class="mb-4 p-4 rounded-lg" style="background-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: #000;">
+                <h2 class="text-2xl font-bold text-center">BICHO CARREGOU!</h2>
+            </div>
             <h1 class="text-3xl font-bold mb-2 text-title">
                 Resultados do Jogo do Bicho
             </h1>
@@ -52,7 +55,7 @@
 
         <!-- Filtro de Data -->
         <div class="mb-6">
-            <form method="GET" action="{{ route('bicho.resultados.category') }}" class="flex flex-wrap gap-4 items-end">
+            <form method="GET" action="{{ route('bicho.resultados.games') }}" class="flex flex-wrap gap-4 items-end">
                 <div class="flex-1 min-w-[200px]">
                     <label for="data" class="block text-sm font-medium mb-2 text-white">
                         Filtrar por Data
@@ -69,7 +72,7 @@
                 <div>
                     <button 
                         type="button"
-                        onclick="window.location.href='{{ route('bicho.resultados.category', ['data' => $dataHoje]) }}'"
+                        onclick="window.location.href='{{ route('bicho.resultados.games', ['data' => $dataHoje]) }}'"
                         class="px-4 py-2 rounded-lg font-medium transition-colors btn-primary"
                     >
                         Hoje
@@ -112,7 +115,7 @@
                         <p class="text-sm mb-4 text-gray-400">
                             <strong>Datas disponíveis:</strong><br>
                             @foreach($datasDisponiveis->take(10) as $data)
-                                <a href="{{ route('bicho.resultados.category', ['data' => $data['value']]) }}" 
+                                <a href="{{ route('bicho.resultados.games', ['data' => $data['value']]) }}" 
                                    class="underline ml-2 inline-block mt-1 text-blue-400 hover:text-blue-300">{{ $data['label'] }}</a>
                             @endforeach
                         </p>
