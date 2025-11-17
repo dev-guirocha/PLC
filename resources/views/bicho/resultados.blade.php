@@ -6,45 +6,53 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Resultados do Jogo do Bicho - {{ env('APP_NAME') }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    @php $custom = \Helper::getCustom() @endphp
     <style>
         body {
-            background-color: #1a1a1a;
-            color: #ffffff;
+            background-color: {{ $custom['background_geral'] ?? '#002008' }};
+            color: {{ $custom['text_color'] ?? '#ffffff' }};
+            font-family: {{ $custom['font_family_default'] ?? "'Roboto Condensed', sans-serif" }};
         }
         .card {
-            background-color: #2a2a2a;
-            border: 1px solid #3a3a3a;
+            background-color: {{ $custom['card_color'] ?? '#1e2319' }};
+            border: 1px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};
         }
         .input-field {
-            background-color: #2a2a2a;
-            border: 1px solid #3a3a3a;
-            color: #ffffff;
+            background-color: {{ $custom['input_primary'] ?? '#323637' }};
+            border: 1px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+            color: {{ $custom['text_color'] ?? '#ffffff' }};
         }
         .btn-primary {
-            background-color: #3b82f6;
-            color: white;
+            background-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+            color: {{ $custom['navbar_button_text_registro'] ?? '#ffffff' }};
         }
         .btn-primary:hover {
-            background-color: #2563eb;
+            opacity: 0.9;
+        }
+        .text-title {
+            color: {{ $custom['title_color'] ?? '#03fc77' }};
+        }
+        .text-sub {
+            color: {{ $custom['sub_text_color'] ?? '#bfffbf' }};
         }
     </style>
 </head>
 <body>
-<div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style="background-color: #1a1a1a;">
+<div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style="background-color: {{ $custom['background_geral'] ?? '#002008' }};">
     <div class="max-w-7xl mx-auto">
         <!-- Cabeçalho -->
         <div class="mb-8">
-            <h1 class="text-3xl font-bold mb-2 text-white">
+            <h1 class="text-3xl font-bold mb-2 text-title">
                 Resultados do Jogo do Bicho
             </h1>
-            <p class="text-sm text-gray-400">
+            <p class="text-sm text-sub">
                 Confira os resultados dos sorteios
             </p>
         </div>
 
         <!-- Filtro de Data -->
         <div class="mb-6">
-            <form method="GET" action="{{ route('bicho.resultados') }}" class="flex flex-wrap gap-4 items-end">
+            <form method="GET" action="{{ route('bicho.resultados.category') }}" class="flex flex-wrap gap-4 items-end">
                 <div class="flex-1 min-w-[200px]">
                     <label for="data" class="block text-sm font-medium mb-2 text-white">
                         Filtrar por Data
@@ -61,7 +69,7 @@
                 <div>
                     <button 
                         type="button"
-                        onclick="window.location.href='{{ route('bicho.resultados', ['data' => $dataHoje]) }}'"
+                        onclick="window.location.href='{{ route('bicho.resultados.category', ['data' => $dataHoje]) }}'"
                         class="px-4 py-2 rounded-lg font-medium transition-colors btn-primary"
                     >
                         Hoje
@@ -104,7 +112,7 @@
                         <p class="text-sm mb-4 text-gray-400">
                             <strong>Datas disponíveis:</strong><br>
                             @foreach($datasDisponiveis->take(10) as $data)
-                                <a href="{{ route('bicho.resultados', ['data' => $data['value']]) }}" 
+                                <a href="{{ route('bicho.resultados.category', ['data' => $data['value']]) }}" 
                                    class="underline ml-2 inline-block mt-1 text-blue-400 hover:text-blue-300">{{ $data['label'] }}</a>
                             @endforeach
                         </p>

@@ -19,6 +19,12 @@ class BichoResultadoController extends Controller
                 ->header('Content-Type', 'text/html; charset=utf-8');
         }
         
+        // Força retorno HTML direto para debug
+        if ($request->has('html')) {
+            return response('<html><body><h1>HTML DIRETO FUNCIONANDO!</h1><p>Controller está sendo chamado.</p></body></html>', 200)
+                ->header('Content-Type', 'text/html; charset=utf-8');
+        }
+        
         try {
             $dataFiltro = $request->input('data', Carbon::today()->format('Y-m-d'));
             
@@ -110,7 +116,7 @@ class BichoResultadoController extends Controller
         $viewName = $request->has('simples') ? 'bicho.resultados_simples' : 'bicho.resultados';
         
         try {
-            return view($viewName, [
+            $view = view($viewName, [
                 'resultados' => $resultadosAgrupados,
                 'dataFiltro' => $dataFiltro,
                 'dataFormatada' => Carbon::parse($dataFiltro)->format('d/m/Y'),
@@ -124,9 +130,14 @@ class BichoResultadoController extends Controller
                     'total_geral_banco' => $totalGeral ?? 0,
                 ],
             ]);
+            
+            // Força retorno como response HTTP com headers corretos
+            return response($view->render(), 200)
+                ->header('Content-Type', 'text/html; charset=utf-8');
         } catch (\Exception $e) {
             \Log::error('Erro ao renderizar view: ' . $e->getMessage());
-            return response('<h1>Erro ao renderizar view</h1><p>' . htmlspecialchars($e->getMessage()) . '</p>', 500)
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            return response('<h1>Erro ao renderizar view</h1><p>' . htmlspecialchars($e->getMessage()) . '</p><pre>' . htmlspecialchars($e->getTraceAsString()) . '</pre>', 500)
                 ->header('Content-Type', 'text/html; charset=utf-8');
         }
     }
