@@ -43,13 +43,33 @@
             </form>
         </div>
 
+        <!-- Debug Info (remover em produção) -->
+        @if(isset($totalResultados))
+            <div class="mb-4 text-sm" style="color: var(--sub-text-color);">
+                Total de registros encontrados: {{ $totalResultados }}
+            </div>
+        @endif
+
         <!-- Resultados -->
         @if($resultados->isEmpty())
             <div class="text-center py-12">
                 <div class="inline-block p-6 rounded-lg" style="background-color: var(--card-color);">
-                    <p class="text-lg" style="color: var(--text-color);">
+                    <p class="text-lg mb-2" style="color: var(--text-color);">
                         Nenhum resultado encontrado para esta data.
                     </p>
+                    @if($datasDisponiveis->isNotEmpty())
+                        <p class="text-sm mb-4" style="color: var(--sub-text-color);">
+                            Datas disponíveis: 
+                            @foreach($datasDisponiveis->take(5) as $data)
+                                <a href="{{ route('bicho.resultados', ['data' => $data['value']]) }}" 
+                                   class="underline ml-2">{{ $data['label'] }}</a>
+                            @endforeach
+                        </p>
+                    @else
+                        <p class="text-sm" style="color: var(--sub-text-color);">
+                            Não há resultados cadastrados no banco de dados.
+                        </p>
+                    @endif
                 </div>
             </div>
         @else
@@ -57,8 +77,16 @@
                 @foreach($resultados as $grupo => $grupoResultados)
                     @php
                         $primeiroResultado = $grupoResultados->first();
-                        $hora = $primeiroResultado->hora_resultado->format('H:i');
-                        $tipoSorteio = $primeiroResultado->tipo_sorteio;
+                        // Formata a hora corretamente
+                        $hora = $primeiroResultado->hora_resultado;
+                        if (is_string($hora)) {
+                            $hora = \Carbon\Carbon::parse($hora)->format('H:i');
+                        } elseif ($hora instanceof \Carbon\Carbon) {
+                            $hora = $hora->format('H:i');
+                        } else {
+                            $hora = date('H:i', strtotime($hora));
+                        }
+                        $tipoSorteio = $primeiroResultado->tipo_sorteio ?? 'SEM TIPO';
                     @endphp
                     
                     <div class="rounded-lg overflow-hidden shadow-lg" style="background-color: var(--card-color);">

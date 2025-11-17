@@ -40,7 +40,7 @@ class BichoResultado extends Model
 
     protected $casts = [
         'data_resultado' => 'date',
-        'hora_resultado' => 'datetime',
+        'hora_resultado' => 'string', // Mantém como string pois é do tipo TIME no banco
         'resultado_1_lugar' => 'integer',
         'resultado_2_lugar' => 'integer',
         'resultado_3_lugar' => 'integer',
@@ -52,45 +52,27 @@ class BichoResultado extends Model
 
     /**
      * Retorna os resultados em formato de array
+     * Filtra apenas resultados que têm número e animal preenchidos
      */
     public function getResultadosAttribute(): array
     {
-        return [
-            [
-                'lugar' => $this->resultado_1_lugar,
-                'numero' => $this->resultado_1_numero,
-                'animal' => $this->resultado_1_animal,
-            ],
-            [
-                'lugar' => $this->resultado_2_lugar,
-                'numero' => $this->resultado_2_numero,
-                'animal' => $this->resultado_2_animal,
-            ],
-            [
-                'lugar' => $this->resultado_3_lugar,
-                'numero' => $this->resultado_3_numero,
-                'animal' => $this->resultado_3_animal,
-            ],
-            [
-                'lugar' => $this->resultado_4_lugar,
-                'numero' => $this->resultado_4_numero,
-                'animal' => $this->resultado_4_animal,
-            ],
-            [
-                'lugar' => $this->resultado_5_lugar,
-                'numero' => $this->resultado_5_numero,
-                'animal' => $this->resultado_5_animal,
-            ],
-            [
-                'lugar' => $this->resultado_6_lugar,
-                'numero' => $this->resultado_6_numero,
-                'animal' => $this->resultado_6_animal,
-            ],
-            [
-                'lugar' => $this->resultado_7_lugar,
-                'numero' => $this->resultado_7_numero,
-                'animal' => $this->resultado_7_animal,
-            ],
-        ];
+        $resultados = [];
+        
+        // Verifica cada lugar e adiciona apenas se tiver número e animal
+        for ($i = 1; $i <= 7; $i++) {
+            $numero = $this->{"resultado_{$i}_numero"};
+            $animal = $this->{"resultado_{$i}_animal"};
+            $lugar = $this->{"resultado_{$i}_lugar"} ?? $i;
+            
+            if (!empty($numero) && !empty($animal)) {
+                $resultados[] = [
+                    'lugar' => $lugar,
+                    'numero' => $numero,
+                    'animal' => $animal,
+                ];
+            }
+        }
+        
+        return $resultados;
     }
 }
