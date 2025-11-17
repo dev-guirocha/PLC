@@ -215,9 +215,11 @@ class BichoResultadoController extends Controller
     {
         try {
             $total = BichoResultado::count();
-            return view('bicho.test', ['total' => $total]);
+            return response()->view('bicho.test', ['total' => $total], 200)
+                ->header('Content-Type', 'text/html; charset=utf-8');
         } catch (\Exception $e) {
-            return 'ERRO: ' . $e->getMessage();
+            return response('ERRO: ' . $e->getMessage(), 500)
+                ->header('Content-Type', 'text/html; charset=utf-8');
         }
     }
 }
