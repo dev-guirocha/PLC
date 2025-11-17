@@ -13,6 +13,12 @@ class BichoResultadoController extends Controller
      */
     public function index(Request $request)
     {
+        // TESTE: Retorno direto para verificar se a rota funciona
+        if ($request->has('test')) {
+            return response('<h1>ROTA FUNCIONANDO!</h1><p>Se você vê isso, a rota está OK.</p>', 200)
+                ->header('Content-Type', 'text/html; charset=utf-8');
+        }
+        
         try {
             $dataFiltro = $request->input('data', Carbon::today()->format('Y-m-d'));
             
@@ -31,6 +37,9 @@ class BichoResultadoController extends Controller
                 ->get();
         } catch (\Exception $e) {
             // Em caso de erro, retorna informações de debug
+            \Log::error('Erro em BichoResultadoController: ' . $e->getMessage());
+            \Log::error('Stack trace: ' . $e->getTraceAsString());
+            
             return view('bicho.resultados', [
                 'resultados' => collect([]),
                 'dataFiltro' => $dataFiltro ?? Carbon::today()->format('Y-m-d'),
@@ -97,20 +106,29 @@ class BichoResultadoController extends Controller
             $resultadosAgrupados = collect([]);
         }
 
-        return view('bicho.resultados', [
-            'resultados' => $resultadosAgrupados,
-            'dataFiltro' => $dataFiltro,
-            'dataFormatada' => Carbon::parse($dataFiltro)->format('d/m/Y'),
-            'dataHoje' => Carbon::today()->format('Y-m-d'),
-            'datasDisponiveis' => $datasDisponiveis,
-            'totalResultados' => $resultados->count(),
-            'totalGeral' => $totalGeral ?? 0,
-            'queryDebug' => [
-                'data_filtro' => $dataFiltro,
-                'total_encontrado' => $resultados->count(),
-                'total_geral_banco' => $totalGeral ?? 0,
-            ],
-        ]);
+        // Tenta usar a view simples primeiro para debug
+        $viewName = $request->has('simples') ? 'bicho.resultados_simples' : 'bicho.resultados';
+        
+        try {
+            return view($viewName, [
+                'resultados' => $resultadosAgrupados,
+                'dataFiltro' => $dataFiltro,
+                'dataFormatada' => Carbon::parse($dataFiltro)->format('d/m/Y'),
+                'dataHoje' => Carbon::today()->format('Y-m-d'),
+                'datasDisponiveis' => $datasDisponiveis,
+                'totalResultados' => $resultados->count(),
+                'totalGeral' => $totalGeral ?? 0,
+                'queryDebug' => [
+                    'data_filtro' => $dataFiltro,
+                    'total_encontrado' => $resultados->count(),
+                    'total_geral_banco' => $totalGeral ?? 0,
+                ],
+            ]);
+        } catch (\Exception $e) {
+            \Log::error('Erro ao renderizar view: ' . $e->getMessage());
+            return response('<h1>Erro ao renderizar view</h1><p>' . htmlspecialchars($e->getMessage()) . '</p>', 500)
+                ->header('Content-Type', 'text/html; charset=utf-8');
+        }
     }
 
     /**
@@ -162,25 +180,45 @@ class BichoResultadoController extends Controller
      */
     public function debug()
     {
-        $total = BichoResultado::count();
-        $ultimos = BichoResultado::orderBy('created_at', 'desc')->take(5)->get();
-        $datas = BichoResultado::selectRaw('DATE(data_resultado) as data')
-            ->distinct()
-            ->orderBy('data', 'desc')
-            ->pluck('data');
-        
-        return response()->json([
-            'total_registros' => $total,
-            'datas_disponiveis' => $datas,
-            'ultimos_registros' => $ultimos->map(function ($r) {
-                return [
-                    'id' => $r->id,
-                    'data' => $r->data_resultado,
-                    'hora' => $r->hora_resultado,
-                    'tipo' => $r->tipo_sorteio,
-                ];
-            }),
-        ]);
+        try {
+            $total = BichoResultado::count();
+            $ultimos = BichoResultado::orderBy('created_at', 'desc')->take(5)->get();
+            $datas = BichoResultado::selectRaw('DATE(data_resultado) as data')
+                ->distinct()
+                ->orderBy('data', 'desc')
+                ->pluck('data');
+            
+            return response()->json([
+                'total_registros' => $total,
+                'datas_disponiveis' => $datas,
+                'ultimos_registros' => $ultimos->map(function ($r) {
+                    return [
+                        'id' => $r->id,
+                        'data' => $r->data_resultado,
+                        'hora' => $r->hora_resultado,
+                        'tipo' => $r->tipo_sorteio,
+                    ];
+                }),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'erro' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ], 500);
+        }
+    }
+    
+    /**
+     * Método de teste simples
+     */
+    public function test()
+    {
+        try {
+            $total = BichoResultado::count();
+            return view('bicho.test', ['total' => $total]);
+        } catch (\Exception $e) {
+            return 'ERRO: ' . $e->getMessage();
+        }
     }
 }
 
