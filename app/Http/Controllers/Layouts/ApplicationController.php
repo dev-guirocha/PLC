@@ -3,13 +3,22 @@
 namespace App\Http\Controllers\Layouts;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\BichoResultadoController;
 use Illuminate\Http\Request;
 
 class ApplicationController extends Controller
 {
 
-    public function __invoke()
+    public function __invoke(Request $request, $view = null)
     {
+        // Verifica se é a rota do jogo do bicho
+        $path = $request->path();
+        
+        if ($path === 'games/jogo-do-bicho' || $path === 'casino/provider/all/category/jogo-do-bicho') {
+            $bichoController = new BichoResultadoController();
+            return $bichoController->index($request);
+        }
+        
         return view('layouts.app');
     }
 
