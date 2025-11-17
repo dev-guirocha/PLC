@@ -43,36 +43,56 @@
             </form>
         </div>
 
-        <!-- Debug Info (remover em produção) -->
-        @if(isset($totalResultados))
-            <div class="mb-4 text-sm" style="color: var(--sub-text-color);">
-                Total de registros encontrados: {{ $totalResultados }}
+        <!-- Debug Info -->
+        <div class="mb-6 p-4 rounded-lg" style="background-color: var(--card-color); border: 1px solid var(--border-color);">
+            <h3 class="text-sm font-bold mb-2" style="color: var(--title-color);">Informações de Debug:</h3>
+            <div class="text-xs space-y-1" style="color: var(--sub-text-color);">
+                <p><strong>Data filtrada:</strong> {{ $dataFiltro ?? 'N/A' }}</p>
+                <p><strong>Total encontrado para esta data:</strong> {{ $totalResultados ?? 0 }}</p>
+                @if(isset($totalGeral))
+                    <p><strong>Total geral no banco:</strong> {{ $totalGeral }}</p>
+                @endif
+                @if(isset($datasDisponiveis) && $datasDisponiveis->isNotEmpty())
+                    <p><strong>Datas disponíveis:</strong> {{ $datasDisponiveis->count() }}</p>
+                    <p><strong>Primeiras datas:</strong> 
+                        @foreach($datasDisponiveis->take(3) as $data)
+                            {{ $data['label'] }} ({{ $data['value'] }})
+                        @endforeach
+                    </p>
+                @endif
+                @if(isset($erro))
+                    <p class="text-red-500"><strong>ERRO:</strong> {{ $erro }}</p>
+                @endif
             </div>
-        @endif
+        </div>
 
         <!-- Resultados -->
-        @if($resultados->isEmpty())
+        @if(!isset($resultados) || $resultados->isEmpty())
             <div class="text-center py-12">
                 <div class="inline-block p-6 rounded-lg" style="background-color: var(--card-color);">
                     <p class="text-lg mb-2" style="color: var(--text-color);">
                         Nenhum resultado encontrado para esta data.
                     </p>
-                    @if($datasDisponiveis->isNotEmpty())
+                    @if(isset($datasDisponiveis) && $datasDisponiveis->isNotEmpty())
                         <p class="text-sm mb-4" style="color: var(--sub-text-color);">
-                            Datas disponíveis: 
-                            @foreach($datasDisponiveis->take(5) as $data)
+                            <strong>Datas disponíveis:</strong><br>
+                            @foreach($datasDisponiveis->take(10) as $data)
                                 <a href="{{ route('bicho.resultados', ['data' => $data['value']]) }}" 
-                                   class="underline ml-2">{{ $data['label'] }}</a>
+                                   class="underline ml-2 inline-block mt-1">{{ $data['label'] }}</a>
                             @endforeach
                         </p>
                     @else
-                        <p class="text-sm" style="color: var(--sub-text-color);">
+                        <p class="text-sm mb-4" style="color: var(--sub-text-color);">
                             Não há resultados cadastrados no banco de dados.
+                        </p>
+                        <p class="text-xs mt-4" style="color: var(--sub-text-color);">
+                            <strong>Dica:</strong> Verifique se os dados foram importados corretamente no banco de dados.
+                            Acesse <a href="{{ route('bicho.debug') }}" class="underline">/bicho/debug</a> para mais informações.
                         </p>
                     @endif
                 </div>
             </div>
-        @else
+        @elseif(isset($resultados) && $resultados->isNotEmpty())
             <div class="space-y-6">
                 @foreach($resultados as $grupo => $grupoResultados)
                     @php

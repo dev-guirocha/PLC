@@ -13,18 +13,35 @@ class BichoResultadoController extends Controller
      */
     public function index(Request $request)
     {
-        $dataFiltro = $request->input('data', Carbon::today()->format('Y-m-d'));
-        
-        // Busca resultados do dia selecionado, ordenados por hora
-        $query = BichoResultado::query();
-        
-        if ($dataFiltro) {
-            $query->whereDate('data_resultado', $dataFiltro);
+        try {
+            $dataFiltro = $request->input('data', Carbon::today()->format('Y-m-d'));
+            
+            // Debug: Verifica total de registros no banco
+            $totalGeral = BichoResultado::count();
+            
+            // Busca resultados do dia selecionado, ordenados por hora
+            $query = BichoResultado::query();
+            
+            if ($dataFiltro) {
+                $query->whereDate('data_resultado', $dataFiltro);
+            }
+            
+            $resultados = $query->orderBy('hora_resultado', 'asc')
+                ->orderBy('tipo_sorteio', 'asc')
+                ->get();
+        } catch (\Exception $e) {
+            // Em caso de erro, retorna informações de debug
+            return view('bicho.resultados', [
+                'resultados' => collect([]),
+                'dataFiltro' => $dataFiltro ?? Carbon::today()->format('Y-m-d'),
+                'dataFormatada' => Carbon::parse($dataFiltro ?? Carbon::today())->format('d/m/Y'),
+                'dataHoje' => Carbon::today()->format('Y-m-d'),
+                'datasDisponiveis' => collect([]),
+                'totalResultados' => 0,
+                'totalGeral' => 0,
+                'erro' => $e->getMessage(),
+            ]);
         }
-        
-        $resultados = $query->orderBy('hora_resultado', 'asc')
-            ->orderBy('tipo_sorteio', 'asc')
-            ->get();
 
         // Agrupa resultados por hora e tipo de sorteio
         $resultadosAgrupados = $resultados->groupBy(function ($resultado) {
@@ -74,6 +91,11 @@ class BichoResultadoController extends Controller
                 return $hora . '_' . ($resultado->tipo_sorteio ?? 'SEM_TIPO');
             });
         }
+        
+        // Garante que resultadosAgrupados sempre existe
+        if (!isset($resultadosAgrupados)) {
+            $resultadosAgrupados = collect([]);
+        }
 
         return view('bicho.resultados', [
             'resultados' => $resultadosAgrupados,
@@ -82,6 +104,12 @@ class BichoResultadoController extends Controller
             'dataHoje' => Carbon::today()->format('Y-m-d'),
             'datasDisponiveis' => $datasDisponiveis,
             'totalResultados' => $resultados->count(),
+            'totalGeral' => $totalGeral ?? 0,
+            'queryDebug' => [
+                'data_filtro' => $dataFiltro,
+                'total_encontrado' => $resultados->count(),
+                'total_geral_banco' => $totalGeral ?? 0,
+            ],
         ]);
     }
 
