@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Games\GameController;
 use App\Http\Controllers\Api\Profile\WalletController;
+use App\Http\Controllers\BichoResultadoController;
 use App\Models\Game;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
