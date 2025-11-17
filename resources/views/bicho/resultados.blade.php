@@ -55,7 +55,7 @@
 
         <!-- Filtro de Data -->
         <div class="mb-6">
-            <form method="GET" action="{{ route('bicho.resultados.games') }}" class="flex flex-wrap gap-4 items-end">
+            <form method="GET" action="/games/jogo-do-bicho" class="flex flex-wrap gap-4 items-end">
                 <div class="flex-1 min-w-[200px]">
                     <label for="data" class="block text-sm font-medium mb-2 text-white">
                         Filtrar por Data
@@ -72,7 +72,7 @@
                 <div>
                     <button 
                         type="button"
-                        onclick="window.location.href='{{ route('bicho.resultados.games', ['data' => $dataHoje]) }}'"
+                        onclick="window.location.href='/games/jogo-do-bicho?data={{ $dataHoje }}'"
                         class="px-4 py-2 rounded-lg font-medium transition-colors btn-primary"
                     >
                         Hoje
@@ -115,7 +115,7 @@
                         <p class="text-sm mb-4 text-gray-400">
                             <strong>Datas disponíveis:</strong><br>
                             @foreach($datasDisponiveis->take(10) as $data)
-                                <a href="{{ route('bicho.resultados.games', ['data' => $data['value']]) }}" 
+                                <a href="/games/jogo-do-bicho?data={{ $data['value'] }}" 
                                    class="underline ml-2 inline-block mt-1 text-blue-400 hover:text-blue-300">{{ $data['label'] }}</a>
                             @endforeach
                         </p>
@@ -125,7 +125,7 @@
                         </p>
                         <p class="text-xs mt-4 text-gray-400">
                             <strong>Dica:</strong> Verifique se os dados foram importados corretamente no banco de dados.
-                            Acesse <a href="{{ route('bicho.debug') }}" class="underline text-blue-400 hover:text-blue-300">/bicho/debug</a> para mais informações.
+                            Acesse <a href="/bicho/debug" class="underline text-blue-400 hover:text-blue-300">/bicho/debug</a> para mais informações.
                         </p>
                     @endif
                 </div>
