@@ -12,8 +12,41 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-
-
+        // Executa o scraper do jogo do bicho a cada hora
+        // Os horários típicos do jogo do bicho são: 09h, 11h, 14h, 16h, 18h, 20h, 21h
+        $schedule->command('bicho:scrape')
+            ->hourly()
+            ->withoutOverlapping()
+            ->appendOutputTo(storage_path('logs/bicho-scraper.log'));
+        
+        // Executa também em horários específicos (5 minutos após cada sorteio)
+        $schedule->command('bicho:scrape')
+            ->dailyAt('09:05')
+            ->withoutOverlapping();
+            
+        $schedule->command('bicho:scrape')
+            ->dailyAt('11:05')
+            ->withoutOverlapping();
+            
+        $schedule->command('bicho:scrape')
+            ->dailyAt('14:05')
+            ->withoutOverlapping();
+            
+        $schedule->command('bicho:scrape')
+            ->dailyAt('16:05')
+            ->withoutOverlapping();
+            
+        $schedule->command('bicho:scrape')
+            ->dailyAt('18:05')
+            ->withoutOverlapping();
+            
+        $schedule->command('bicho:scrape')
+            ->dailyAt('20:05')
+            ->withoutOverlapping();
+            
+        $schedule->command('bicho:scrape')
+            ->dailyAt('21:05')
+            ->withoutOverlapping();
     }
 
     /**
