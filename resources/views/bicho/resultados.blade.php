@@ -52,22 +52,22 @@
 
         <!-- Tabs de Navegação -->
         <div class="mb-6">
-            <div class="flex space-x-2 border-b border-gray-700">
+            <div class="flex space-x-2 rounded-t-lg overflow-hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 1px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border-bottom: none;">
                 <button 
                     onclick="showTab('resultados')" 
                     id="tab-resultados"
-                    class="px-6 py-3 font-medium text-sm transition-colors tab-button active"
-                    style="border-bottom: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};"
+                    class="flex-1 px-6 py-4 font-bold text-base transition-all tab-button active"
+                    style="background-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: #000; border: none;"
                 >
-                    Resultados
+                    📊 Resultados
                 </button>
                 <button 
                     onclick="showTab('apostar')" 
                     id="tab-apostar"
-                    class="px-6 py-3 font-medium text-sm transition-colors tab-button"
-                    style="color: {{ $custom['text_color'] ?? '#ffffff' }};"
+                    class="flex-1 px-6 py-4 font-bold text-base transition-all tab-button"
+                    style="background-color: transparent; color: {{ $custom['text_color'] ?? '#ffffff' }}; border: none;"
                 >
-                    Apostar
+                    🎲 Apostar
                 </button>
             </div>
         </div>
@@ -103,28 +103,6 @@
             </form>
         </div>
 
-        <!-- Debug Info -->
-        <div class="mb-6 p-4 rounded-lg card">
-            <h3 class="text-sm font-bold mb-2 text-white">Informações de Debug:</h3>
-            <div class="text-xs space-y-1 text-gray-400">
-                <p><strong>Data filtrada:</strong> {{ $dataFiltro ?? 'N/A' }}</p>
-                <p><strong>Total encontrado para esta data:</strong> {{ $totalResultados ?? 0 }}</p>
-                @if(isset($totalGeral))
-                    <p><strong>Total geral no banco:</strong> {{ $totalGeral }}</p>
-                @endif
-                @if(isset($datasDisponiveis) && $datasDisponiveis->isNotEmpty())
-                    <p><strong>Datas disponíveis:</strong> {{ $datasDisponiveis->count() }}</p>
-                    <p><strong>Primeiras datas:</strong> 
-                        @foreach($datasDisponiveis->take(3) as $data)
-                            {{ $data['label'] }} ({{ $data['value'] }})
-                        @endforeach
-                    </p>
-                @endif
-                @if(isset($erro))
-                    <p class="text-red-500"><strong>ERRO:</strong> {{ $erro }}</p>
-                @endif
-            </div>
-        </div>
 
         <!-- Resultados -->
         @if(!isset($resultados) || $resultados->isEmpty())
@@ -249,46 +227,64 @@
                     
                     <!-- Seleção de Horário -->
                     <div>
-                        <label for="horario" class="block text-sm font-medium mb-2 text-white">
-                            Horário do Sorteio
+                        <label for="horario" class="block text-sm font-bold mb-3 text-title">
+                            ⏰ Horário do Sorteio
                         </label>
-                        <select 
-                            id="horario" 
-                            name="horario"
-                            class="w-full px-4 py-2 rounded-lg border input-field text-white"
-                            required
-                        >
-                            <option value="">Selecione o horário</option>
-                            <option value="09:00">09:00 - Manhã</option>
-                            <option value="11:00">11:00 - Meio-dia</option>
-                            <option value="14:00">14:00 - Tarde</option>
-                            <option value="16:00">16:00 - Tarde</option>
-                            <option value="18:00">18:00 - Noite</option>
-                            <option value="20:00">20:00 - Noite</option>
-                            <option value="21:00">21:00 - Noite</option>
-                        </select>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button type="button" onclick="selectHorario('09:00')" class="horario-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                09:00
+                            </button>
+                            <button type="button" onclick="selectHorario('11:00')" class="horario-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                11:00
+                            </button>
+                            <button type="button" onclick="selectHorario('14:00')" class="horario-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                14:00
+                            </button>
+                            <button type="button" onclick="selectHorario('16:00')" class="horario-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                16:00
+                            </button>
+                            <button type="button" onclick="selectHorario('18:00')" class="horario-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                18:00
+                            </button>
+                            <button type="button" onclick="selectHorario('20:00')" class="horario-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                20:00
+                            </button>
+                            <button type="button" onclick="selectHorario('21:00')" class="horario-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                21:00
+                            </button>
+                        </div>
+                        <input type="hidden" id="horario" name="horario" required>
                     </div>
 
                     <!-- Tipo de Sorteio -->
                     <div>
-                        <label for="tipo_sorteio" class="block text-sm font-medium mb-2 text-white">
-                            Tipo de Sorteio
+                        <label class="block text-sm font-bold mb-3 text-title">
+                            🎯 Tipo de Sorteio
                         </label>
-                        <select 
-                            id="tipo_sorteio" 
-                            name="tipo_sorteio"
-                            class="w-full px-4 py-2 rounded-lg border input-field text-white"
-                            required
-                        >
-                            <option value="">Selecione o tipo</option>
-                            <option value="PPT">PPT</option>
-                            <option value="PT">PT</option>
-                            <option value="1º">1º</option>
-                            <option value="2º">2º</option>
-                            <option value="3º">3º</option>
-                            <option value="4º">4º</option>
-                            <option value="5º">5º</option>
-                        </select>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <button type="button" onclick="selectTipo('PPT')" class="tipo-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                PPT
+                            </button>
+                            <button type="button" onclick="selectTipo('PT')" class="tipo-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                PT
+                            </button>
+                            <button type="button" onclick="selectTipo('1º')" class="tipo-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                1º
+                            </button>
+                            <button type="button" onclick="selectTipo('2º')" class="tipo-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                2º
+                            </button>
+                            <button type="button" onclick="selectTipo('3º')" class="tipo-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                3º
+                            </button>
+                            <button type="button" onclick="selectTipo('4º')" class="tipo-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                4º
+                            </button>
+                            <button type="button" onclick="selectTipo('5º')" class="tipo-btn px-4 py-3 rounded-lg font-medium transition-all border-2" style="background-color: {{ $custom['input_primary'] ?? '#323637' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['text_color'] ?? '#ffffff' }};">
+                                5º
+                            </button>
+                        </div>
+                        <input type="hidden" id="tipo_sorteio" name="tipo_sorteio" required>
                     </div>
 
                     <!-- Número/Animal -->
@@ -362,7 +358,7 @@
         
         // Remove active de todos os botões
         document.querySelectorAll('.tab-button').forEach(button => {
-            button.style.borderBottom = 'none';
+            button.style.backgroundColor = 'transparent';
             button.style.color = '{{ $custom["text_color"] ?? "#ffffff" }}';
         });
         
@@ -371,8 +367,30 @@
         
         // Ativa o botão selecionado
         const activeButton = document.getElementById('tab-' + tabName);
-        activeButton.style.borderBottom = '2px solid {{ $custom["ci-primary-color"] ?? "#03fc77" }}';
-        activeButton.style.color = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        activeButton.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        activeButton.style.color = '#000';
+    }
+
+    // Seleção de horário
+    function selectHorario(horario) {
+        document.getElementById('horario').value = horario;
+        document.querySelectorAll('.horario-btn').forEach(btn => {
+            btn.style.backgroundColor = '{{ $custom["input_primary"] ?? "#323637" }}';
+            btn.style.color = '{{ $custom["text_color"] ?? "#ffffff" }}';
+        });
+        event.target.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        event.target.style.color = '#000';
+    }
+
+    // Seleção de tipo
+    function selectTipo(tipo) {
+        document.getElementById('tipo_sorteio').value = tipo;
+        document.querySelectorAll('.tipo-btn').forEach(btn => {
+            btn.style.backgroundColor = '{{ $custom["input_primary"] ?? "#323637" }}';
+            btn.style.color = '{{ $custom["text_color"] ?? "#ffffff" }}';
+        });
+        event.target.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        event.target.style.color = '#000';
     }
 
     // Formulário de aposta (placeholder - implementar lógica de backend)
@@ -398,6 +416,10 @@
     }
     .tab-button:hover {
         opacity: 0.8;
+    }
+    .horario-btn:hover, .tipo-btn:hover {
+        opacity: 0.8;
+        transform: scale(1.02);
     }
 </style>
 </body>
