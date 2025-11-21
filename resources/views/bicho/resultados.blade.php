@@ -89,7 +89,7 @@
                         value="{{ $dataFiltro }}"
                         class="w-full px-4 py-2 rounded-lg border input-field text-white"
                         onchange="this.form.submit()"
-                        style="color-scheme: dark;"
+                        style="color-scheme: white;"
                     >
                 </div>
                 <div>
