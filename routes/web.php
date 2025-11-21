@@ -73,10 +73,7 @@ Route::get('api/middleware/rox', function () {
     return view('middleware'); // Ou outro nome de sua escolha
 });
 
-
-
 // GAMES PROVIDER
-
 include_once(__DIR__ . '/groups/provider/playFiver.php');
 include_once(__DIR__ . '/groups/ControlPainel/calbackmetod.php');
 
@@ -89,5 +86,23 @@ include_once(__DIR__ . '/groups/gateways/digitopay.php');
 /// SOCIAL
 include_once(__DIR__ . '/groups/auth/social.php');
 
-// APP
+// RESULTADOS JOGO DO BICHO - DEVE VIR ANTES DA ROTA CATCH-ALL
+// Rota específica para /games/jogo-do-bicho (URL salva na categoria)
+Route::get('/games/jogo-do-bicho', [BichoResultadoController::class, 'index'])->name('bicho.resultados.games');
+
+// Rota específica para a categoria jogo-do-bicho
+Route::get('/casino/provider/all/category/jogo-do-bicho', [BichoResultadoController::class, 'index'])->name('bicho.resultados.category');
+
+// Usando rotas mais específicas para garantir prioridade
+Route::prefix('bicho')->group(function () {
+    Route::get('/test', [BichoResultadoController::class, 'test'])->name('bicho.test');
+    Route::get('/resultados', [BichoResultadoController::class, 'index'])->name('bicho.resultados');
+    Route::get('/debug', [BichoResultadoController::class, 'debug'])->name('bicho.debug');
+});
+
+Route::prefix('api/bicho')->group(function () {
+    Route::get('/resultados', [BichoResultadoController::class, 'api'])->name('bicho.resultados.api');
+});
+
+// APP - ROTA CATCH-ALL (deve ser a última)
 include_once(__DIR__ . '/groups/layouts/app.php');
