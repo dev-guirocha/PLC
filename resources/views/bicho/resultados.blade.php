@@ -80,7 +80,7 @@
             <form method="GET" action="/games/jogo-do-bicho" class="flex flex-wrap gap-4 items-end">
                 <div class="flex-1 min-w-[200px]">
                     <label for="data" class="block text-sm font-medium mb-2 text-white">
-                        Filtrar por Data
+                        📅 Filtrar por Data
                     </label>
                     <input 
                         type="date" 
@@ -89,6 +89,7 @@
                         value="{{ $dataFiltro }}"
                         class="w-full px-4 py-2 rounded-lg border input-field text-white"
                         onchange="this.form.submit()"
+                        style="color-scheme: dark;"
                     >
                 </div>
                 <div>
@@ -217,8 +218,8 @@
         <!-- Seção: Apostar -->
         <div id="section-apostar" class="tab-content hidden">
             <div class="rounded-lg overflow-hidden shadow-lg card p-6">
-                <h2 class="text-2xl font-bold mb-4 text-title">Fazer Aposta</h2>
-                <p class="text-sm mb-6 text-sub">
+                <h2 class="text-2xl font-bold mb-4 text-white">Fazer Aposta</h2>
+                <p class="text-sm mb-6 text-white">
                     Escolha o horário, tipo de sorteio e faça sua aposta
                 </p>
 
@@ -227,7 +228,7 @@
                     
                     <!-- Seleção de Horário -->
                     <div>
-                        <label for="horario" class="block text-lg font-bold mb-4 text-title">
+                        <label for="horario" class="block text-lg font-bold mb-4 text-white">
                             ⏰ Horário do Sorteio
                         </label>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -258,7 +259,7 @@
 
                     <!-- Tipo de Sorteio -->
                     <div>
-                        <label class="block text-lg font-bold mb-4 text-title">
+                        <label class="block text-lg font-bold mb-4 text-white">
                             🎯 Tipo de Sorteio
                         </label>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -289,8 +290,8 @@
 
                     <!-- Número/Animal -->
                     <div>
-                        <label for="numero" class="block text-sm font-medium mb-2 text-white">
-                            Número (00 a 99) ou Animal
+                        <label for="numero" class="block text-sm font-bold mb-2 text-white">
+                            🔢 Número (00 a 99) ou Animal
                         </label>
                         <input 
                             type="text" 
@@ -308,8 +309,8 @@
 
                     <!-- Valor da Aposta -->
                     <div>
-                        <label for="valor" class="block text-sm font-medium mb-2 text-white">
-                            Valor da Aposta (R$)
+                        <label for="valor" class="block text-sm font-bold mb-2 text-white">
+                            💰 Valor da Aposta (R$)
                         </label>
                         <input 
                             type="number" 
@@ -420,6 +421,17 @@
     .horario-btn:hover, .tipo-btn:hover {
         opacity: 0.8;
         transform: scale(1.02);
+    }
+    
+    /* Estilo para o ícone do calendário ficar branco */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(1);
+        cursor: pointer;
+    }
+    
+    input[type="date"]::-webkit-inner-spin-button,
+    input[type="date"]::-webkit-clear-button {
+        filter: invert(1);
     }
 </style>
 </body>
