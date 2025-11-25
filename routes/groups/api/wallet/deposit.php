@@ -7,6 +7,7 @@ Route::prefix('deposit')
     ->group(function ()
     {
         Route::get('/', [DepositController::class, 'index']);
+        Route::get('/gateways', [DepositController::class, 'availableGateways']);
         Route::post('/payment', [DepositController::class, 'submitPayment']);
     });
 

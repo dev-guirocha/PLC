@@ -41,9 +41,13 @@ trait SuitpayTrait
     {
         $setting = Gateway::first();
         if(!empty($setting)) {
-            self::$uri = $setting->getAttributes()['suitpay_uri'];
-            self::$clienteId = $setting->getAttributes()['suitpay_cliente_id'];
-            self::$clienteSecret = $setting->getAttributes()['suitpay_cliente_secret'];
+            self::$uri = $setting->suitpay_uri ?? '';
+            self::$clienteId = $setting->suitpay_cliente_id ?? '';
+            self::$clienteSecret = $setting->suitpay_cliente_secret ?? '';
+        } else {
+            self::$uri = '';
+            self::$clienteId = '';
+            self::$clienteSecret = '';
         }
     }
 
@@ -61,6 +65,13 @@ trait SuitpayTrait
                 return response()->json($validator->errors(), 400);
             }
             self::generateCredentials();
+            
+            // Valida se as credenciais estão configuradas
+            if (empty(self::$uri) || empty(self::$clienteId) || empty(self::$clienteSecret)) {
+                return response()->json([
+                    'error' => 'Gateway SuitPay não está configurado corretamente. Verifique as credenciais no painel administrativo.'
+                ], 400);
+            }
             
             // Lista de documentos CPF
             $documents = [

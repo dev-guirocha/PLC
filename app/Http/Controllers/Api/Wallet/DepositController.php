@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Wallet;
 
 use App\Http\Controllers\Controller;
 use App\Models\Deposit;
+use App\Models\Gateway;
 use App\Models\Transaction;
 use App\Traits\Gateways\DigitoPayTrait;
 use App\Traits\Gateways\EzzepayTrait;
@@ -67,6 +68,88 @@ class DepositController extends Controller
     {
         $deposits = Deposit::whereUserId(auth('api')->id())->paginate();
         return response()->json(['deposits' => $deposits], 200);
+    }
+
+    /**
+     * Retorna os gateways disponíveis para depósito
+     * Verifica se estão habilitados e se têm credenciais configuradas
+     */
+    public function availableGateways()
+    {
+        $setting = \Helper::getSetting();
+        $gateway = Gateway::first();
+        
+        $availableGateways = [];
+        
+        // SuitPay
+        if ($setting->suitpay_is_enable && !empty($gateway)) {
+            $hasCredentials = !empty($gateway->suitpay_uri) && 
+                             !empty($gateway->suitpay_cliente_id) && 
+                             !empty($gateway->suitpay_cliente_secret);
+            
+            if ($hasCredentials) {
+                $availableGateways[] = [
+                    'key' => 'suitpay',
+                    'name' => 'SuitPay',
+                    'min_deposit' => $setting->min_deposit,
+                    'max_deposit' => $setting->max_deposit,
+                ];
+            }
+        }
+        
+        // Ezzepay
+        if ($setting->ezzepay_is_enable && !empty($gateway)) {
+            $hasCredentials = !empty($gateway->ezze_uri) && 
+                             !empty($gateway->ezze_client) && 
+                             !empty($gateway->ezze_secret);
+            
+            if ($hasCredentials) {
+                $availableGateways[] = [
+                    'key' => 'ezzepay',
+                    'name' => 'EzzePay',
+                    'min_deposit' => $setting->min_deposit,
+                    'max_deposit' => $setting->max_deposit,
+                ];
+            }
+        }
+        
+        // DigitoPay
+        if ($setting->digito_is_enable && !empty($gateway)) {
+            $hasCredentials = !empty($gateway->digito_uri) && 
+                             !empty($gateway->digito_client) && 
+                             !empty($gateway->digito_secret);
+            
+            if ($hasCredentials) {
+                $availableGateways[] = [
+                    'key' => 'digitopay',
+                    'name' => 'Digito Pay',
+                    'min_deposit' => $setting->min_deposit,
+                    'max_deposit' => $setting->max_deposit,
+                ];
+            }
+        }
+        
+        // BSPay
+        if ($setting->bspay_is_enable && !empty($gateway)) {
+            $hasCredentials = !empty($gateway->bspay_uri) && 
+                             !empty($gateway->bspay_cliente_id) && 
+                             !empty($gateway->bspay_cliente_secret);
+            
+            if ($hasCredentials) {
+                $availableGateways[] = [
+                    'key' => 'bspay',
+                    'name' => 'BSPay',
+                    'min_deposit' => $setting->min_deposit,
+                    'max_deposit' => $setting->max_deposit,
+                ];
+            }
+        }
+        
+        return response()->json([
+            'gateways' => $availableGateways,
+            'min_deposit' => $setting->min_deposit,
+            'max_deposit' => $setting->max_deposit,
+        ], 200);
     }
 
     /**
