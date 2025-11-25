@@ -279,11 +279,10 @@ public function form(Form $form): Form
                                 ->columnSpanFull(),
                         ]),
 
-                    /**
-                    Section::make('SUITEPAY (SUSPEITA DE FRAUDE)')
+                    Section::make('SUITPAY')
                         ->description(new HtmlString('
                                     <div style="display: flex; align-items: center;">
-                                        Precisa de uma conta na Digito Pay? Responda o formulário de contato e solicite sua conta.:
+                                        Precisa de uma conta na SuitPay? Responda o formulário de contato e solicite sua conta.:
                                         <a class="dark:text-white" 
                                         style="
                                                 font-size: 14px;
@@ -335,7 +334,6 @@ public function form(Form $form): Form
                                 ->maxLength(191)
                                 ->columnSpanFull(),
                         ]),
-                    */
                 ]),
         ])
         ->statePath('data');
