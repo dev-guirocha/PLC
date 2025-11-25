@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use JWTAuth;
 
-class JWTMiddleware
+class JwtMiddleWare
 {
     /**
      * Handle an incoming request.
