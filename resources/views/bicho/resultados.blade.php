@@ -220,7 +220,7 @@
             <div class="rounded-lg overflow-hidden shadow-lg card p-6">
                 <h2 class="text-2xl font-bold mb-4 text-white">Fazer Aposta</h2>
                 <p class="text-sm mb-6 text-white">
-                    Escolha o horário, tipo de sorteio e faça sua aposta
+                    Escolha o horário, tipo de sorteio, tipo de aposta, prêmio e faça sua aposta
                 </p>
 
                 <form id="aposta-form" class="space-y-6">
@@ -266,44 +266,241 @@
                             <button type="button" onclick="selectTipo('PPT', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 PPT
                             </button>
+                            <button type="button" onclick="selectTipo('PTM', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                PTM
+                            </button>
                             <button type="button" onclick="selectTipo('PT', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 PT
                             </button>
-                            <button type="button" onclick="selectTipo('1º', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                1º
+                            <button type="button" onclick="selectTipo('PTV', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                PTV
                             </button>
-                            <button type="button" onclick="selectTipo('2º', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                2º
+                            <button type="button" onclick="selectTipo('PTN', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                PTN
                             </button>
-                            <button type="button" onclick="selectTipo('3º', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                3º
+                            <button type="button" onclick="selectTipo('FEDERAL', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                FEDERAL
                             </button>
-                            <button type="button" onclick="selectTipo('4º', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                4º
-                            </button>
-                            <button type="button" onclick="selectTipo('5º', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                5º
+                            <button type="button" onclick="selectTipo('CORUJA', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                CORUJA
                             </button>
                         </div>
                         <input type="hidden" id="tipo_sorteio" name="tipo_sorteio" required>
                     </div>
 
-                    <!-- Número/Animal -->
+                    <!-- Tipo de Aposta -->
+                    <div>
+                        <label class="block text-lg font-bold mb-4 text-white">
+                            🎲 Tipo de Aposta
+                        </label>
+                        
+                        <!-- Apostas Simples -->
+                        <div class="mb-4">
+                            <p class="text-sm font-semibold mb-2 text-gray-300">Apostas Simples:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <button type="button" onclick="selectTipoAposta('UNIDADE', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Último dígito">
+                                    UNIDADE
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('DEZENA', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Dois últimos dígitos">
+                                    DEZENA
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('DEZENA ESQ', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Dois primeiros dígitos da milhar">
+                                    DEZENA ESQ
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('DEZENA MEIO', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Dígitos centrais da milhar">
+                                    DEZENA MEIO
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Centena -->
+                        <div class="mb-4">
+                            <p class="text-sm font-semibold mb-2 text-gray-300">Centena:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                                <button type="button" onclick="selectTipoAposta('CENTENA', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Três últimos dígitos">
+                                    CENTENA
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('CENTENA INV', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Permutações dos três dígitos">
+                                    CENTENA INV
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('CENTENA 3X', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Validação em múltiplas posições">
+                                    CENTENA 3X
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('CENTENA ESQ', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Três primeiros dígitos da milhar">
+                                    CENTENA ESQ
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('CENTENA INV ESQ', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Permutações da centena esquerda">
+                                    CENTENA INV ESQ
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Milhar -->
+                        <div class="mb-4">
+                            <p class="text-sm font-semibold mb-2 text-gray-300">Milhar:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <button type="button" onclick="selectTipoAposta('MILHAR', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Quatro dígitos exatos">
+                                    MILHAR
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('MILHAR INV', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Permutações dos quatro dígitos">
+                                    MILHAR INV
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('MILHAR E CT', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Vale milhar ou centena">
+                                    MILHAR E CT
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Duque de Dezena -->
+                        <div class="mb-4">
+                            <p class="text-sm font-semibold mb-2 text-gray-300">Duque de Dezena:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <button type="button" onclick="selectTipoAposta('DUQUE DEZ', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acertar duas dezenas entre os resultados">
+                                    DUQUE DEZ
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('DUQUE DEZ ESQ', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Usando dezenas da esquerda">
+                                    DUQUE DEZ ESQ
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('DUQUE DEZ MEIO', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Usando dezenas do meio">
+                                    DUQUE DEZ MEIO
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Terno de Dezena -->
+                        <div class="mb-4">
+                            <p class="text-sm font-semibold mb-2 text-gray-300">Terno de Dezena:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <button type="button" onclick="selectTipoAposta('TERNO DEZ SECO', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Exatamente três dezenas">
+                                    TERNO DEZ SECO
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('TERNO DEZ SECO ESQ', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Três dezenas da esquerda">
+                                    TERNO DEZ SECO ESQ
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('TERNO DEZ SECO MEIO', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Três dezenas do meio">
+                                    TERNO DEZ SECO MEIO
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('TERNO DEZ', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Três dezenas entre resultados">
+                                    TERNO DEZ
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('TERNO DEZ ESQ', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Usando dezenas da esquerda">
+                                    TERNO DEZ ESQ
+                                </button>
+                                <button type="button" onclick="selectTipoAposta('TERNO DEZ MEIO', this)" class="tipo-aposta-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Usando dezenas do meio">
+                                    TERNO DEZ MEIO
+                                </button>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="tipo_aposta" name="tipo_aposta" required>
+                    </div>
+
+                    <!-- Prêmio/Posição -->
+                    <div>
+                        <label class="block text-lg font-bold mb-4 text-white">
+                            🏆 Prêmio/Posição
+                        </label>
+                        
+                        <!-- Posições Exatas -->
+                        <div class="mb-4">
+                            <p class="text-sm font-semibold mb-2 text-gray-300">Posições Exatas:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-7 gap-3">
+                                <button type="button" onclick="selectPremio('1 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acerta somente se o número sair no 1º">
+                                    1 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('2 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Vale apenas no 2º">
+                                    2 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('3 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Apenas no 3º">
+                                    3 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('4 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Apenas no 4º">
+                                    4 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('5 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Apenas no 5º">
+                                    5 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('6 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Apenas no 6º">
+                                    6 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('7 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Apenas no 7º">
+                                    7 PRÊMIO
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Frações -->
+                        <div class="mb-4">
+                            <p class="text-sm font-semibold mb-2 text-gray-300">Frações (Intervalos):</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <button type="button" onclick="selectPremio('1/2 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acerta se sair entre 1º e 2º">
+                                    1/2 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('1/3 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acerta se sair entre 1º e 3º">
+                                    1/3 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('1/4 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acerta entre 1º e 4º">
+                                    1/4 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('1/5 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acerta entre 1º e 5º">
+                                    1/5 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('1/6 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acerta entre 1º e 6º">
+                                    1/6 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('1/7 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acerta entre 1º e 7º">
+                                    1/7 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('2/3 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Acerta entre 2º e 3º">
+                                    2/3 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('2/4 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Entre 2º e 4º">
+                                    2/4 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('2/5 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Entre 2º e 5º">
+                                    2/5 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('2/6 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Entre 2º e 6º">
+                                    2/6 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('2/7 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Entre 2º e 7º">
+                                    2/7 PRÊMIO
+                                </button>
+                                <button type="button" onclick="selectPremio('3/3 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Apenas o 3º prêmio">
+                                    3/3 PRÊMIO
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Casos Especiais -->
+                        <div class="mb-4">
+                            <p class="text-sm font-semibold mb-2 text-gray-300">Casos Especiais:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <button type="button" onclick="selectPremio('1 e 1/5 PRÊMIO', this)" class="premio-btn px-3 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};" title="Combinação: paga algo no 1º e também entre 2º e 5º">
+                                    1 e 1/5 PRÊMIO
+                                </button>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="premio" name="premio" required>
+                    </div>
+
+                    <!-- Número/Animal (dinâmico conforme tipo de aposta) -->
                     <div>
                         <label for="numero" class="block text-sm font-bold mb-2 text-white">
-                            🔢 Número (00 a 99) ou Animal
+                            🔢 Número
                         </label>
                         <input 
                             type="text" 
                             id="numero" 
                             name="numero"
-                            placeholder="Ex: 01 ou AVESTRUZ"
+                            placeholder="Digite o número conforme o tipo de aposta"
                             class="w-full px-4 py-2 rounded-lg border input-field text-white"
                             required
                             maxlength="20"
                         >
-                        <p class="text-xs mt-1 text-gray-400">
-                            Digite um número de 00 a 99 ou o nome do animal
+                        <p class="text-xs mt-1 text-gray-400" id="numero-help">
+                            Selecione o tipo de aposta para ver as instruções
                         </p>
                     </div>
 
@@ -340,7 +537,9 @@
                     <h3 class="text-sm font-bold mb-2 text-white">Como Funciona:</h3>
                     <ul class="text-xs space-y-1 text-gray-400">
                         <li>• Escolha o horário e tipo de sorteio</li>
-                        <li>• Selecione um número (00-99) ou animal</li>
+                        <li>• Selecione o tipo de aposta (Unidade, Dezena, Centena, Milhar, Duque ou Terno)</li>
+                        <li>• Escolha o prêmio/posição (posição exata ou intervalo)</li>
+                        <li>• Digite o número conforme o tipo de aposta selecionado</li>
                         <li>• Defina o valor da aposta</li>
                         <li>• Confirme sua aposta</li>
                     </ul>
@@ -394,11 +593,93 @@
         element.style.color = '#000';
     }
 
+    // Seleção de tipo de aposta
+    function selectTipoAposta(tipo, element) {
+        document.getElementById('tipo_aposta').value = tipo;
+        document.querySelectorAll('.tipo-aposta-btn').forEach(btn => {
+            btn.style.backgroundColor = '{{ $custom["card_color"] ?? "#1e2319" }}';
+            btn.style.color = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        });
+        element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        element.style.color = '#000';
+        
+        // Atualiza o placeholder e ajuda do campo número
+        const numeroInput = document.getElementById('numero');
+        const numeroHelp = document.getElementById('numero-help');
+        
+        const tiposAposta = {
+            'UNIDADE': { placeholder: 'Ex: 1 (último dígito)', help: 'Digite um único dígito (0-9)' },
+            'DEZENA': { placeholder: 'Ex: 23 (dois últimos dígitos)', help: 'Digite dois dígitos (00-99)' },
+            'DEZENA ESQ': { placeholder: 'Ex: 61 (dois primeiros dígitos)', help: 'Digite dois dígitos da esquerda da milhar' },
+            'DEZENA MEIO': { placeholder: 'Ex: 10 (dígitos centrais)', help: 'Digite dois dígitos centrais da milhar' },
+            'CENTENA': { placeholder: 'Ex: 201 (três últimos dígitos)', help: 'Digite três dígitos (000-999)' },
+            'CENTENA INV': { placeholder: 'Ex: 201 (permutações)', help: 'Digite três dígitos (permutações válidas)' },
+            'CENTENA 3X': { placeholder: 'Ex: 201 (múltiplas posições)', help: 'Digite três dígitos (validação em múltiplas posições)' },
+            'CENTENA ESQ': { placeholder: 'Ex: 610 (três primeiros)', help: 'Digite três primeiros dígitos da milhar' },
+            'CENTENA INV ESQ': { placeholder: 'Ex: 610 (permutações esquerda)', help: 'Digite três dígitos da esquerda (permutações)' },
+            'MILHAR': { placeholder: 'Ex: 6102 (quatro dígitos exatos)', help: 'Digite quatro dígitos exatos (0000-9999)' },
+            'MILHAR INV': { placeholder: 'Ex: 6102 (permutações)', help: 'Digite quatro dígitos (permutações válidas)' },
+            'MILHAR E CT': { placeholder: 'Ex: 6102 (milhar ou centena)', help: 'Digite quatro dígitos (vale milhar ou centena)' },
+            'DUQUE DEZ': { placeholder: 'Ex: 23,45 (duas dezenas)', help: 'Digite duas dezenas separadas por vírgula (ex: 23,45)' },
+            'DUQUE DEZ ESQ': { placeholder: 'Ex: 61,48 (dezenas esquerda)', help: 'Digite duas dezenas da esquerda separadas por vírgula' },
+            'DUQUE DEZ MEIO': { placeholder: 'Ex: 10,22 (dezenas meio)', help: 'Digite duas dezenas do meio separadas por vírgula' },
+            'TERNO DEZ SECO': { placeholder: 'Ex: 23,45,18 (três dezenas)', help: 'Digite exatamente três dezenas separadas por vírgula' },
+            'TERNO DEZ SECO ESQ': { placeholder: 'Ex: 61,48,91 (esquerda)', help: 'Digite três dezenas da esquerda separadas por vírgula' },
+            'TERNO DEZ SECO MEIO': { placeholder: 'Ex: 10,22,71 (meio)', help: 'Digite três dezenas do meio separadas por vírgula' },
+            'TERNO DEZ': { placeholder: 'Ex: 23,45,18 (entre resultados)', help: 'Digite três dezenas separadas por vírgula' },
+            'TERNO DEZ ESQ': { placeholder: 'Ex: 61,48,91 (esquerda)', help: 'Digite três dezenas da esquerda separadas por vírgula' },
+            'TERNO DEZ MEIO': { placeholder: 'Ex: 10,22,71 (meio)', help: 'Digite três dezenas do meio separadas por vírgula' }
+        };
+        
+        if (tiposAposta[tipo]) {
+            numeroInput.placeholder = tiposAposta[tipo].placeholder;
+            numeroHelp.textContent = tiposAposta[tipo].help;
+        } else {
+            numeroInput.placeholder = 'Digite o número conforme o tipo de aposta';
+            numeroHelp.textContent = 'Selecione o tipo de aposta para ver as instruções';
+        }
+    }
+
+    // Seleção de prêmio
+    function selectPremio(premio, element) {
+        document.getElementById('premio').value = premio;
+        document.querySelectorAll('.premio-btn').forEach(btn => {
+            btn.style.backgroundColor = '{{ $custom["card_color"] ?? "#1e2319" }}';
+            btn.style.color = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        });
+        element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        element.style.color = '#000';
+    }
+
     // Formulário de aposta (placeholder - implementar lógica de backend)
     document.getElementById('aposta-form').addEventListener('submit', function(e) {
         e.preventDefault();
-        alert('Funcionalidade de aposta será implementada em breve!');
+        
+        // Validações básicas
+        const horario = document.getElementById('horario').value;
+        const tipoSorteio = document.getElementById('tipo_sorteio').value;
+        const tipoAposta = document.getElementById('tipo_aposta').value;
+        const premio = document.getElementById('premio').value;
+        const numero = document.getElementById('numero').value;
+        const valor = document.getElementById('valor').value;
+        
+        if (!horario || !tipoSorteio || !tipoAposta || !premio || !numero || !valor) {
+            alert('Por favor, preencha todos os campos obrigatórios!');
+            return;
+        }
+        
         // Aqui você pode adicionar a lógica de envio para o backend
+        const formData = {
+            horario: horario,
+            tipo_sorteio: tipoSorteio,
+            tipo_aposta: tipoAposta,
+            premio: premio,
+            numero: numero,
+            valor: valor
+        };
+        
+        console.log('Dados da aposta:', formData);
+        alert('Funcionalidade de aposta será implementada em breve!\n\nDados:\n' + JSON.stringify(formData, null, 2));
     });
 </script>
 
@@ -418,7 +699,7 @@
     .tab-button:hover {
         opacity: 0.8;
     }
-    .horario-btn:hover, .tipo-btn:hover {
+    .horario-btn:hover, .tipo-btn:hover, .tipo-aposta-btn:hover, .premio-btn:hover {
         opacity: 0.8;
         transform: scale(1.02);
     }
