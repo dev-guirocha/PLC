@@ -10,6 +10,42 @@ https://pandaloterias.com.br/api/playfiver/webhook
 
 **✅ ROTA CORRIGIDA:** Agora funciona com POST no prefixo `/api`
 
+## 🌐 IP Whitelist (IMPORTANTE!)
+
+A Playfiver exige que você configure o IP da sua VPS no whitelist deles. 
+
+### Como descobrir o IP da VPS:
+
+```bash
+# Acesse pelo navegador:
+https://pandaloterias.com.br/check-vps-ip.php
+
+# Ou pelo terminal SSH:
+curl https://api.ipify.org
+```
+
+### Configurar no painel Playfiver:
+
+1. Acesse o painel da Playfiver
+2. Vá em **Configurações → IP Whitelist**
+3. Adicione o IP público da sua VPS
+4. Salve e aguarde 5-10 minutos para propagar
+
+### ⚠️ Possíveis Bloqueios
+
+Se mesmo após configurar o IP não funcionar, verifique:
+
+```bash
+# 1. Verificar firewall da VPS
+sudo iptables -L -n -v | grep 443
+
+# 2. Liberar saída HTTPS (se necessário)
+sudo iptables -A OUTPUT -p tcp --dport 443 -j ACCEPT
+
+# 3. Testar conexão com Playfiver
+curl -v https://api.playfiver.net
+```
+
 ---
 
 ## ⚙️ Como Configurar

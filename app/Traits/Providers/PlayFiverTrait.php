@@ -73,8 +73,17 @@ trait PlayFiverTrait
             "secretKey" => self::$secretPlayFiver,
             "user_code" => Auth::guard("api")->user()->email,
             "game_code" => $id,
+            "game_original" => true,
             "user_balance" => self::getBalancePlayFiver(Auth::guard("api")->user()->id),
+            "user_rtp" => 70,
+            "lang" => "pt"
         ];
+
+        // Log COMPLETO da requisição
+        Log::info('🎮 PlayFiver game_launch REQUEST', [
+            'url' => 'https://api.playfivers.com/api/v2/game_launch',
+            'payload' => $postArray,
+        ]);
 
         $response = Http::withOptions([
             'curl' => [
@@ -82,41 +91,59 @@ trait PlayFiverTrait
             ],
         ])->post("https://api.playfivers.com/api/v2/game_launch", $postArray);
 
-        // Log da requisição e resposta para debug
-        Log::info('PlayFiver game_launch request', [
-            'game_code' => $id,
-            'user_code' => $postArray['user_code'],
-            'user_balance' => $postArray['user_balance'],
-            'has_token' => !empty(self::$tokenPlayFiver),
-            'has_secret' => !empty(self::$secretPlayFiver),
+        // Log COMPLETO da resposta
+        Log::info('🎮 PlayFiver game_launch RESPONSE', [
+            'status' => $response->status(),
+            'successful' => $response->successful(),
+            'body' => $response->body(),
+            'json' => $response->json(),
+            'headers' => $response->headers(),
         ]);
 
         if ($response->successful()) {
             $data = $response->json();
-            Log::info('PlayFiver game_launch success', ['data' => $data]);
+            Log::info('✅ PlayFiver SUCCESS', ['response' => $data]);
             return ["launch_url" => $data['launch_url']];
         } else {
             $errorData = $response->json();
-            Log::error('PlayFiver game_launch error', [
-                'status' => $response->status(),
+            $httpStatus = $response->status();
+            
+            Log::error('❌ PlayFiver ERROR', [
+                'status' => $httpStatus,
                 'body' => $response->body(),
-                'error_data' => $errorData,
+                'json' => $errorData,
+                'headers' => $response->headers(),
             ]);
             
-            // Identifica erro de saldo insuficiente do agente
+            // Identifica diferentes tipos de erro
             $errorMsg = $errorData['message'] ?? $errorData['msg'] ?? "Erro ao lançar o jogo";
+            $solution = "";
             
-            if (stripos($errorMsg, 'saldo insuficiente') !== false || 
-                stripos($errorMsg, 'insufficient') !== false) {
-                $errorMsg = "⚠️ Saldo do agente Playfiver insuficiente. Adicione créditos à sua conta de agente em https://playfiver.com";
+            // Erro de IP não autorizado (403)
+            if ($httpStatus === 403 || stripos($errorMsg, 'forbidden') !== false || 
+                stripos($errorMsg, 'unauthorized') !== false || stripos($errorMsg, 'ip') !== false) {
+                $errorMsg = "🚫 IP da VPS não está no whitelist da Playfiver";
+                $solution = "Configure o IP em: https://pandaloterias.com.br/check-vps-ip.php";
+            }
+            // Erro de saldo insuficiente do agente
+            elseif (stripos($errorMsg, 'saldo insuficiente') !== false || 
+                stripos($errorMsg, 'insufficient') !== false ||
+                stripos($errorMsg, 'balance') !== false) {
+                $errorMsg = "⚠️ Saldo do agente Playfiver insuficiente";
+                $solution = "Verifique em: https://pandaloterias.com.br/check-agent-balance.php";
+            }
+            // Erro de conexão/timeout
+            elseif ($httpStatus === 0 || $httpStatus >= 500) {
+                $errorMsg = "🔌 Não foi possível conectar à API da Playfiver";
+                $solution = "Verifique firewall e IP whitelist em: https://pandaloterias.com.br/check-vps-ip.php";
             }
             
             // Retorna o erro detalhado da API
             return [
                 "msg" => $errorMsg,
                 "error" => $errorData,
-                "status_code" => $response->status(),
-                "solution" => "Verifique o saldo do agente em: https://pandaloterias.com.br/check-agent-balance.php"
+                "status_code" => $httpStatus,
+                "solution" => $solution
             ];
         }
     }
