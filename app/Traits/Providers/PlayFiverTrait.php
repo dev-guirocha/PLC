@@ -33,6 +33,20 @@ trait PlayFiverTrait
     {
         self::credencialFiverPlay();
 
+        // Valida se as credenciais estão configuradas
+        if (empty(self::$tokenPlayFiver) || empty(self::$secretPlayFiver) || empty(self::$codePlayFiver)) {
+            Log::error('PlayFiver credentials not configured', [
+                'has_token' => !empty(self::$tokenPlayFiver),
+                'has_secret' => !empty(self::$secretPlayFiver),
+                'has_code' => !empty(self::$codePlayFiver),
+            ]);
+            
+            return [
+                "msg" => "Credenciais da Playfiver não configuradas. Acesse /admin/chaves-dos-jogos para configurar.",
+                "error" => "missing_credentials"
+            ];
+        }
+
         // Tenta obter o saldo do agente
         $response = Http::withOptions([
             'curl' => [
@@ -68,11 +82,33 @@ trait PlayFiverTrait
             ],
         ])->post("https://api.playfivers.com/api/v2/game_launch", $postArray);
 
+        // Log da requisição e resposta para debug
+        Log::info('PlayFiver game_launch request', [
+            'game_code' => $id,
+            'user_code' => $postArray['user_code'],
+            'user_balance' => $postArray['user_balance'],
+            'has_token' => !empty(self::$tokenPlayFiver),
+            'has_secret' => !empty(self::$secretPlayFiver),
+        ]);
+
         if ($response->successful()) {
             $data = $response->json();
+            Log::info('PlayFiver game_launch success', ['data' => $data]);
             return ["launch_url" => $data['launch_url']];
         } else {
-            return ["msg" => "Erro ao lançar o jogo"];
+            $errorData = $response->json();
+            Log::error('PlayFiver game_launch error', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+                'error_data' => $errorData,
+            ]);
+            
+            // Retorna o erro detalhado da API
+            return [
+                "msg" => $errorData['message'] ?? $errorData['msg'] ?? "Erro ao lançar o jogo",
+                "error" => $errorData,
+                "status_code" => $response->status()
+            ];
         }
     }
     public static function webhookPlayFiverAPI(Request $request)
