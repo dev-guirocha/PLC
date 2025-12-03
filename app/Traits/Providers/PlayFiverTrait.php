@@ -103,11 +103,20 @@ trait PlayFiverTrait
                 'error_data' => $errorData,
             ]);
             
+            // Identifica erro de saldo insuficiente do agente
+            $errorMsg = $errorData['message'] ?? $errorData['msg'] ?? "Erro ao lançar o jogo";
+            
+            if (stripos($errorMsg, 'saldo insuficiente') !== false || 
+                stripos($errorMsg, 'insufficient') !== false) {
+                $errorMsg = "⚠️ Saldo do agente Playfiver insuficiente. Adicione créditos à sua conta de agente em https://playfiver.com";
+            }
+            
             // Retorna o erro detalhado da API
             return [
-                "msg" => $errorData['message'] ?? $errorData['msg'] ?? "Erro ao lançar o jogo",
+                "msg" => $errorMsg,
                 "error" => $errorData,
-                "status_code" => $response->status()
+                "status_code" => $response->status(),
+                "solution" => "Verifique o saldo do agente em: https://pandaloterias.com.br/check-agent-balance.php"
             ];
         }
     }
