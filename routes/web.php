@@ -74,7 +74,7 @@ Route::get('api/middleware/rox', function () {
 });
 
 // GAMES PROVIDER
-include_once(__DIR__ . '/groups/provider/playFiver.php');
+// Movido para api.php: include_once(__DIR__ . '/groups/provider/playFiver.php');
 include_once(__DIR__ . '/groups/ControlPainel/calbackmetod.php');
 
 // GATEWAYS

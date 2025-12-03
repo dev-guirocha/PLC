@@ -8,6 +8,8 @@ Configure esta URL no painel da Playfiver:
 https://pandaloterias.com.br/api/playfiver/webhook
 ```
 
+**✅ ROTA CORRIGIDA:** Agora funciona com POST no prefixo `/api`
+
 ---
 
 ## ⚙️ Como Configurar

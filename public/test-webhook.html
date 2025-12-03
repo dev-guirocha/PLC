@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Webhook Playfiver</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #0a0e27; 
+            color: #fff; 
+            padding: 20px;
+        }
+        .container { max-width: 800px; margin: 50px auto; }
+        h1 { 
+            color: #03fc77; 
+            margin-bottom: 30px; 
+            text-align: center;
+        }
+        .card { 
+            background: #1a1f3a; 
+            border: 2px solid #03fc77; 
+            border-radius: 10px; 
+            padding: 30px; 
+            margin-bottom: 20px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #03fc77;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #0a0e27;
+            border: 1px solid #03fc77;
+            border-radius: 5px;
+            color: #fff;
+            font-family: monospace;
+        }
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        .btn {
+            background: #03fc77;
+            color: #000;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .btn:hover { opacity: 0.8; }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .response {
+            background: #0a0e27;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border: 1px solid #03fc77;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .success { border-color: #03fc77; color: #03fc77; }
+        .error { border-color: #ff3333; color: #ff3333; }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #0a0e27;
+            border: 2px solid #03fc77;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .tab:hover {
+            background: #03fc77;
+            color: #000;
+        }
+        .tab.active {
+            background: #03fc77;
+            color: #000;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Teste Webhook Playfiver</h1>
+
+        <div class="card">
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('balance')">Balance</div>
+                <div class="tab" onclick="switchTab('winbet')">WinBet</div>
+                <div class="tab" onclick="switchTab('refund')">Refund</div>
+            </div>
+
+            <!-- TAB: Balance -->
+            <div id="tab-balance" class="tab-content active">
+                <div class="input-group">
+                    <label>Email do Usuário:</label>
+                    <input type="email" id="balance-email" placeholder="usuario@example.com" value="teste@example.com">
+                </div>
+                <button class="btn" onclick="testBalance()">🔍 Testar Balance</button>
+            </div>
+
+            <!-- TAB: WinBet -->
+            <div id="tab-winbet" class="tab-content">
+                <div class="input-group">
+                    <label>Email do Usuário:</label>
+                    <input type="email" id="winbet-email" placeholder="usuario@example.com" value="teste@example.com">
+                </div>
+                <div class="input-group">
+                    <label>Valor da Aposta (R$):</label>
+                    <input type="number" id="winbet-bet" placeholder="10.00" value="10" step="0.01">
+                </div>
+                <div class="input-group">
+                    <label>Valor do Ganho (R$):</label>
+                    <input type="number" id="winbet-win" placeholder="15.00" value="0" step="0.01">
+                </div>
+                <button class="btn" onclick="testWinBet()">🎲 Testar WinBet</button>
+            </div>
+
+            <!-- TAB: Refund -->
+            <div id="tab-refund" class="tab-content">
+                <div class="input-group">
+                    <label>Email do Usuário:</label>
+                    <input type="email" id="refund-email" placeholder="usuario@example.com" value="teste@example.com">
+                </div>
+                <div class="input-group">
+                    <label>Round ID (da aposta anterior):</label>
+                    <input type="text" id="refund-round" placeholder="round_12345" value="">
+                </div>
+                <div class="input-group">
+                    <label>Valor do Reembolso (R$):</label>
+                    <input type="number" id="refund-amount" placeholder="10.00" value="10" step="0.01">
+                </div>
+                <button class="btn" onclick="testRefund()">↩️ Testar Refund</button>
+            </div>
+
+            <div id="response"></div>
+        </div>
+
+        <div class="card">
+            <h3 style="color: #03fc77; margin-bottom: 15px;">📋 Informações</h3>
+            <p style="margin-bottom: 10px;">
+                <strong>Webhook URL:</strong><br>
+                <code style="background: #0a0e27; padding: 5px 10px; border-radius: 3px; display: inline-block; margin-top: 5px;">
+                    https://pandaloterias.com.br/api/playfiver/webhook
+                </code>
+            </p>
+            <p style="margin-top: 15px; color: #999; font-size: 14px;">
+                ⚠️ <strong>Nota:</strong> O usuário precisa existir no sistema e ter saldo configurado para os testes funcionarem corretamente.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const WEBHOOK_URL = 'https://pandaloterias.com.br/api/playfiver/webhook';
+
+        function switchTab(tab) {
+            // Remove active de todas as tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            
+            // Ativa a tab selecionada
+            document.querySelector(`.tab:nth-child(${tab === 'balance' ? 1 : tab === 'winbet' ? 2 : 3})`).classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+        }
+
+        function showResponse(data, isSuccess) {
+            const responseDiv = document.getElementById('response');
+            responseDiv.className = `response ${isSuccess ? 'success' : 'error'}`;
+            responseDiv.textContent = JSON.stringify(data, null, 2);
+        }
+
+        async function testBalance() {
+            const email = document.getElementById('balance-email').value;
+            
+            if (!email) {
+                alert('Preencha o email do usuário');
+                return;
+            }
+
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: 'Balance',
+                        user_code: email
+                    })
+                });
+
+                const data = await response.json();
+                showResponse(data, response.ok);
+            } catch (error) {
+                showResponse({ error: error.message }, false);
+            }
+        }
+
+        async function testWinBet() {
+            const email = document.getElementById('winbet-email').value;
+            const bet = parseFloat(document.getElementById('winbet-bet').value);
+            const win = parseFloat(document.getElementById('winbet-win').value);
+            
+            if (!email || isNaN(bet)) {
+                alert('Preencha todos os campos obrigatórios');
+                return;
+            }
+
+            const roundId = 'test_' + Date.now();
+
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: 'WinBet',
+                        user_code: email,
+                        game_type: 'slots',
+                        slots: {
+                            round_id: roundId,
+                            txn_id: 'txn_' + Date.now(),
+                            game_code: '126',
+                            bet: bet,
+                            win: win
+                        }
+                    })
+                });
+
+                const data = await response.json();
+                showResponse(data, response.ok);
+                
+                // Salva o round_id para uso no refund
+                if (response.ok) {
+                    document.getElementById('refund-round').value = roundId;
+                }
+            } catch (error) {
+                showResponse({ error: error.message }, false);
+            }
+        }
+
+        async function testRefund() {
+            const email = document.getElementById('refund-email').value;
+            const roundId = document.getElementById('refund-round').value;
+            const amount = parseFloat(document.getElementById('refund-amount').value);
+            
+            if (!email || !roundId || isNaN(amount)) {
+                alert('Preencha todos os campos');
+                return;
+            }
+
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: 'Refund',
+                        user_code: email,
+                        game_type: 'slots',
+                        slots: {
+                            round_id: roundId,
+                            txn_id: 'txn_refund_' + Date.now(),
+                            game_code: '126',
+                            win: amount
+                        }
+                    })
+                });
+
+                const data = await response.json();
+                showResponse(data, response.ok);
+            } catch (error) {
+                showResponse({ error: error.message }, false);
+            }
+        }
+    </script>
+</body>
+</html>
+

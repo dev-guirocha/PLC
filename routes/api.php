@@ -120,6 +120,9 @@ Route::prefix('categories')
 include_once(__DIR__ . '/groups/api/games/index.php');
 include_once(__DIR__ . '/groups/api/gateways/suitpay.php');
 
+// WEBHOOK PLAYFIVER
+include_once(__DIR__ . '/groups/provider/playFiver.php');
+
 Route::prefix('search')
     ->group(function ()
     {
