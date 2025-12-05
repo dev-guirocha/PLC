@@ -300,7 +300,7 @@
                             <!-- Mostra o horário selecionado -->
                             <div id="horario-selecionado" class="mt-4 p-4 rounded-lg hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 <p class="text-sm text-white">
-                                    <strong>⏰ Horário:</strong> <span id="horario-texto" class="text-title font-bold">-</span>
+                                    <strong class="text-white">⏰ Horário:</strong> <span id="horario-texto" class="text-white font-bold">-</span>
                                 </p>
                             </div>
                         </div>
