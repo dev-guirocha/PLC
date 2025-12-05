@@ -120,7 +120,9 @@ class SuitPayController extends Controller
                 ->first();
 
             if(!empty($wallet)) {
-                $wallet->increment('balance_withdrawal', $withdrawal->amount);
+                // Incrementa no balance (saldo real), não no balance_withdrawal
+                // Isso mantém a consistência: saques usam apenas saldo real
+                $wallet->increment('balance', $withdrawal->amount);
 
                 $withdrawal->update(['status' => 2]);
                 Notification::make()

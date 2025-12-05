@@ -181,8 +181,18 @@ class WalletController extends Controller
                 return response()->json(['error' => 'Você excedeu o limite máximo permitido de: ' . $setting->max_withdrawal], 400);
             }
 
-            if (floatval($request->amount) > floatval(auth('api')->user()->wallet->balance_withdrawal)) {
-                return response()->json(['error' => 'Você não tem saldo suficiente'], 400);
+            $wallet = auth('api')->user()->wallet;
+            
+            // Calcula o saldo disponível para saque (apenas saldo real, sem bônus)
+            // balance = saldo depositado (real)
+            // balance_withdrawal = saldo liberado (pode incluir bônus convertido)
+            // Para saque, consideramos apenas o balance (saldo real depositado)
+            $saldoDisponivelSaque = floatval($wallet->balance);
+            
+            if (floatval($request->amount) > $saldoDisponivelSaque) {
+                return response()->json([
+                    'error' => 'Você não tem saldo suficiente para saque. Saldo disponível: R$ ' . number_format($saldoDisponivelSaque, 2, ',', '.')
+                ], 400);
             }
 
             $data = [];
@@ -216,7 +226,10 @@ class WalletController extends Controller
 
             if ($withdrawal) {
                 $wallet = Wallet::where('user_id', auth('api')->id())->first();
-                $wallet->decrement('balance_withdrawal', floatval($request->amount));
+                
+                // Decrementa do balance (saldo real), não do balance_withdrawal
+                // Isso garante que apenas saldo real depositado seja sacado
+                $wallet->decrement('balance', floatval($request->amount));
 
                 $admins = User::where('role_id', 0)->get();
                 foreach ($admins as $admin) {
