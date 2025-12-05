@@ -219,18 +219,56 @@
         <div id="section-apostar" class="tab-content hidden">
             <div class="rounded-lg overflow-hidden shadow-lg card p-6">
                 <h2 class="text-2xl font-bold mb-4 text-white">Fazer Aposta</h2>
-                <p class="text-sm mb-6 text-white">
-                    Escolha o horário, tipo de sorteio, tipo de aposta, prêmio e faça sua aposta
-                </p>
+                
+                <!-- Wizard Progress -->
+                <div class="mb-8">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex-1 flex items-center">
+                            <div id="wizard-step-1" class="wizard-step active flex items-center">
+                                <div class="wizard-circle">1</div>
+                                <span class="wizard-label ml-2">Horário</span>
+                            </div>
+                            <div class="wizard-line"></div>
+                            <div id="wizard-step-2" class="wizard-step flex items-center">
+                                <div class="wizard-circle">2</div>
+                                <span class="wizard-label ml-2">Tipo</span>
+                            </div>
+                            <div class="wizard-line"></div>
+                            <div id="wizard-step-3" class="wizard-step flex items-center">
+                                <div class="wizard-circle">3</div>
+                                <span class="wizard-label ml-2">Prêmio</span>
+                            </div>
+                            <div class="wizard-line"></div>
+                            <div id="wizard-step-4" class="wizard-step flex items-center">
+                                <div class="wizard-circle">4</div>
+                                <span class="wizard-label ml-2">Números</span>
+                            </div>
+                            <div class="wizard-line"></div>
+                            <div id="wizard-step-5" class="wizard-step flex items-center">
+                                <div class="wizard-circle">5</div>
+                                <span class="wizard-label ml-2">Valor</span>
+                            </div>
+                            <div class="wizard-line"></div>
+                            <div id="wizard-step-6" class="wizard-step flex items-center">
+                                <div class="wizard-circle">6</div>
+                                <span class="wizard-label ml-2">Confirmar</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <form id="aposta-form" class="space-y-6">
                     @csrf
                     
-                    <!-- Seleção de Horário -->
-                    <div>
-                        <label for="horario" class="block text-lg font-bold mb-4 text-white">
-                            ⏰ Horário do Sorteio
-                        </label>
+                    <!-- PASSO 1: Horário e Tipo de Sorteio -->
+                    <div id="step-1" class="wizard-content">
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 1: Horário e Tipo de Sorteio</h3>
+                        
+                        <!-- Seleção de Horário -->
+                        <div class="mb-6">
+                            <label class="block text-lg font-bold mb-4 text-white">
+                                ⏰ Horário do Sorteio
+                            </label>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <button type="button" onclick="selectHorario('09:00', this)" class="horario-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 09:00
@@ -285,14 +323,24 @@
                                 CORUJA
                             </button>
                         </div>
-                        <input type="hidden" id="tipo_sorteio" name="tipo_sorteio" required>
+                            <input type="hidden" id="tipo_sorteio" name="tipo_sorteio" required>
+                        </div>
+                        
+                        <div class="flex justify-end mt-6">
+                            <button type="button" onclick="nextStep(2)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
+                                Próximo →
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Tipo de Aposta -->
-                    <div>
-                        <label class="block text-lg font-bold mb-4 text-white">
-                            🎲 Tipo de Aposta
-                        </label>
+                    <!-- PASSO 2: Tipo de Aposta -->
+                    <div id="step-2" class="wizard-content hidden">
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 2: Tipo de Aposta</h3>
+                        
+                        <div>
+                            <label class="block text-lg font-bold mb-4 text-white">
+                                🎲 Tipo de Aposta
+                            </label>
                         
                         <!-- Apostas Simples -->
                         <div class="mb-4">
@@ -392,14 +440,27 @@
                             </div>
                         </div>
 
-                        <input type="hidden" id="tipo_aposta" name="tipo_aposta" required>
+                            <input type="hidden" id="tipo_aposta" name="tipo_aposta" required>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button type="button" onclick="prevStep(1)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                ← Voltar
+                            </button>
+                            <button type="button" onclick="nextStep(3)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
+                                Próximo →
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Prêmio/Posição -->
-                    <div>
-                        <label class="block text-lg font-bold mb-4 text-white">
-                            🏆 Prêmio/Posição
-                        </label>
+                    <!-- PASSO 3: Prêmio/Posição -->
+                    <div id="step-3" class="wizard-content hidden">
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 3: Prêmio/Posição</h3>
+                        
+                        <div>
+                            <label class="block text-lg font-bold mb-4 text-white">
+                                🏆 Prêmio/Posição
+                            </label>
                         
                         <!-- Posições Exatas -->
                         <div class="mb-4">
@@ -482,53 +543,156 @@
                             </div>
                         </div>
 
-                        <input type="hidden" id="premio" name="premio" required>
+                            <input type="hidden" id="premio" name="premio" required>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button type="button" onclick="prevStep(2)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                ← Voltar
+                            </button>
+                            <button type="button" onclick="nextStep(4)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
+                                Próximo →
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Número/Animal (dinâmico conforme tipo de aposta) -->
-                    <div>
-                        <label for="numero" class="block text-sm font-bold mb-2 text-white">
-                            🔢 Número
-                        </label>
-                        <input 
-                            type="text" 
-                            id="numero" 
-                            name="numero"
-                            placeholder="Digite o número conforme o tipo de aposta"
-                            class="w-full px-4 py-2 rounded-lg border input-field text-white"
-                            required
-                            maxlength="20"
-                        >
-                        <p class="text-xs mt-1 text-gray-400" id="numero-help">
-                            Selecione o tipo de aposta para ver as instruções
-                        </p>
+                    <!-- PASSO 4: Números (múltiplos) -->
+                    <div id="step-4" class="wizard-content hidden">
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 4: Números da Aposta</h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-bold mb-2 text-white">
+                                🔢 Digite os números (um por linha ou separados por vírgula)
+                            </label>
+                            <textarea 
+                                id="numeros-input" 
+                                name="numeros"
+                                rows="6"
+                                placeholder="Ex: 1234&#10;5678&#10;9012&#10;ou&#10;1234, 5678, 9012"
+                                class="w-full px-4 py-3 rounded-lg border input-field text-white"
+                                required
+                            ></textarea>
+                            <p class="text-xs mt-1 text-gray-400" id="numero-help">
+                                Selecione o tipo de aposta para ver as instruções
+                            </p>
+                            <p class="text-xs mt-2 text-gray-400">
+                                💡 <strong>Dica:</strong> Você pode adicionar múltiplos números. Cada número será uma aposta separada.
+                            </p>
+                        </div>
+                        
+                        <div id="numeros-preview" class="mb-4 p-4 rounded-lg hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }};">
+                            <p class="text-sm font-bold mb-2 text-white">Números adicionados:</p>
+                            <div id="numeros-list" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button type="button" onclick="prevStep(3)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                ← Voltar
+                            </button>
+                            <button type="button" onclick="nextStep(5)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
+                                Próximo →
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Valor da Aposta -->
-                    <div>
-                        <label for="valor" class="block text-sm font-bold mb-2 text-white">
-                            💰 Valor da Aposta (R$)
-                        </label>
-                        <input 
-                            type="number" 
-                            id="valor" 
-                            name="valor"
-                            step="0.01"
-                            min="1"
-                            placeholder="0.00"
-                            class="w-full px-4 py-2 rounded-lg border input-field text-white"
-                            required
-                        >
+                    <!-- PASSO 5: Valor e Tipo de Valor -->
+                    <div id="step-5" class="wizard-content hidden">
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 5: Valor da Aposta</h3>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-bold mb-3 text-white">
+                                💰 Como deseja aplicar o valor?
+                            </label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <button type="button" onclick="selectTipoValor('por_numero', this)" class="tipo-valor-btn px-6 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                    💵 Por Número
+                                    <p class="text-xs mt-1 font-normal text-gray-400">O valor será aplicado a cada número</p>
+                                </button>
+                                <button type="button" onclick="selectTipoValor('total', this)" class="tipo-valor-btn px-6 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                    💰 Total
+                                    <p class="text-xs mt-1 font-normal text-gray-400">O valor será dividido entre todos os números</p>
+                                </button>
+                            </div>
+                            <input type="hidden" id="tipo_valor" name="tipo_valor" value="por_numero">
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="valor" class="block text-sm font-bold mb-2 text-white">
+                                💰 Valor da Aposta (R$)
+                            </label>
+                            <input 
+                                type="number" 
+                                id="valor" 
+                                name="valor"
+                                step="0.01"
+                                min="0.01"
+                                placeholder="0.00"
+                                class="w-full px-4 py-3 rounded-lg border input-field text-white text-lg"
+                                required
+                            >
+                            <div id="valor-resumo" class="mt-3 p-3 rounded-lg hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }};">
+                                <p class="text-sm text-white" id="valor-info"></p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button type="button" onclick="prevStep(4)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                ← Voltar
+                            </button>
+                            <button type="button" onclick="nextStep(6)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
+                                Próximo →
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- Botão de Apostar -->
-                    <div>
-                        <button 
-                            type="submit"
-                            class="w-full px-6 py-3 rounded-lg font-medium transition-colors btn-primary"
-                        >
-                            Confirmar Aposta
-                        </button>
+                    <!-- PASSO 6: Resumo e Confirmação -->
+                    <div id="step-6" class="wizard-content hidden">
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 6: Resumo da Aposta</h3>
+                        
+                        <div class="mb-6 p-6 rounded-lg" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                            <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">⏰ Horário:</span>
+                                    <span class="text-white font-bold" id="resumo-horario">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">🎯 Tipo de Sorteio:</span>
+                                    <span class="text-white font-bold" id="resumo-tipo-sorteio">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">🎲 Tipo de Aposta:</span>
+                                    <span class="text-white font-bold" id="resumo-tipo-aposta">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">🏆 Prêmio:</span>
+                                    <span class="text-white font-bold" id="resumo-premio">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">🔢 Números:</span>
+                                    <span class="text-white font-bold" id="resumo-numeros">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">💰 Tipo de Valor:</span>
+                                    <span class="text-white font-bold" id="resumo-tipo-valor">-</span>
+                                </div>
+                                <div class="flex justify-between border-t pt-3 mt-3" style="border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                    <span class="text-lg font-bold text-white">💵 Valor Total:</span>
+                                    <span class="text-lg font-bold text-title" id="resumo-valor-total">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button type="button" onclick="prevStep(5)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                ← Voltar
+                            </button>
+                            <button 
+                                type="submit"
+                                class="px-8 py-3 rounded-lg font-bold text-lg transition-colors btn-primary"
+                            >
+                                ✅ Confirmar Aposta
+                            </button>
+                        </div>
                     </div>
                 </form>
 
@@ -603,8 +767,8 @@
         element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
         element.style.color = '#000';
         
-        // Atualiza o placeholder e ajuda do campo número
-        const numeroInput = document.getElementById('numero');
+        // Atualiza o placeholder e ajuda do campo número (no passo 4)
+        const numeroInput = document.getElementById('numeros-input');
         const numeroHelp = document.getElementById('numero-help');
         
         const tiposAposta = {
@@ -632,11 +796,19 @@
         };
         
         if (tiposAposta[tipo]) {
-            numeroInput.placeholder = tiposAposta[tipo].placeholder;
-            numeroHelp.textContent = tiposAposta[tipo].help;
+            if (numeroInput) {
+                numeroInput.placeholder = tiposAposta[tipo].placeholder + '\n\nVocê pode adicionar múltiplos números, um por linha ou separados por vírgula.';
+            }
+            if (numeroHelp) {
+                numeroHelp.textContent = tiposAposta[tipo].help + ' | Você pode adicionar múltiplos números para a mesma aposta.';
+            }
         } else {
-            numeroInput.placeholder = 'Digite o número conforme o tipo de aposta';
-            numeroHelp.textContent = 'Selecione o tipo de aposta para ver as instruções';
+            if (numeroInput) {
+                numeroInput.placeholder = 'Digite o número conforme o tipo de aposta\n\nVocê pode adicionar múltiplos números, um por linha ou separados por vírgula.';
+            }
+            if (numeroHelp) {
+                numeroHelp.textContent = 'Selecione o tipo de aposta para ver as instruções';
+            }
         }
     }
 
@@ -651,35 +823,200 @@
         element.style.color = '#000';
     }
 
-    // Formulário de aposta (placeholder - implementar lógica de backend)
+    // ========== WIZARD FUNCTIONS ==========
+    let currentStep = 1;
+    let numerosArray = [];
+
+    function nextStep(step) {
+        // Validação antes de avançar
+        if (currentStep === 1) {
+            if (!document.getElementById('horario').value || !document.getElementById('tipo_sorteio').value) {
+                alert('Por favor, selecione o horário e tipo de sorteio!');
+                return;
+            }
+        } else if (currentStep === 2) {
+            if (!document.getElementById('tipo_aposta').value) {
+                alert('Por favor, selecione o tipo de aposta!');
+                return;
+            }
+        } else if (currentStep === 3) {
+            if (!document.getElementById('premio').value) {
+                alert('Por favor, selecione o prêmio!');
+                return;
+            }
+        } else if (currentStep === 4) {
+            processarNumeros();
+            if (numerosArray.length === 0) {
+                alert('Por favor, adicione pelo menos um número!');
+                return;
+            }
+        } else if (currentStep === 5) {
+            if (!document.getElementById('valor').value || parseFloat(document.getElementById('valor').value) <= 0) {
+                alert('Por favor, informe um valor válido!');
+                return;
+            }
+            atualizarResumo();
+        }
+
+        // Esconde passo atual
+        document.getElementById('step-' + currentStep).classList.add('hidden');
+        document.getElementById('wizard-step-' + currentStep).classList.remove('active');
+        
+        // Mostra próximo passo
+        currentStep = step;
+        document.getElementById('step-' + currentStep).classList.remove('hidden');
+        document.getElementById('wizard-step-' + currentStep).classList.add('active');
+    }
+
+    function prevStep(step) {
+        // Esconde passo atual
+        document.getElementById('step-' + currentStep).classList.add('hidden');
+        document.getElementById('wizard-step-' + currentStep).classList.remove('active');
+        
+        // Mostra passo anterior
+        currentStep = step;
+        document.getElementById('step-' + currentStep).classList.remove('hidden');
+        document.getElementById('wizard-step-' + currentStep).classList.add('active');
+    }
+
+    function processarNumeros() {
+        const input = document.getElementById('numeros-input').value.trim();
+        if (!input) {
+            numerosArray = [];
+            document.getElementById('numeros-preview').classList.add('hidden');
+            return;
+        }
+
+        // Processa números separados por vírgula ou quebra de linha
+        numerosArray = input
+            .split(/[,\n]/)
+            .map(n => n.trim())
+            .filter(n => n.length > 0);
+
+        // Mostra preview
+        const previewDiv = document.getElementById('numeros-preview');
+        const listDiv = document.getElementById('numeros-list');
+        
+        if (numerosArray.length > 0) {
+            previewDiv.classList.remove('hidden');
+            listDiv.innerHTML = numerosArray.map((num, idx) => 
+                `<span class="px-3 py-1 rounded-full text-sm font-bold" style="background-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: #000;">${num}</span>`
+            ).join('');
+        } else {
+            previewDiv.classList.add('hidden');
+        }
+    }
+
+    function selectTipoValor(tipo, element) {
+        document.getElementById('tipo_valor').value = tipo;
+        document.querySelectorAll('.tipo-valor-btn').forEach(btn => {
+            btn.style.backgroundColor = '{{ $custom["card_color"] ?? "#1e2319" }}';
+            btn.style.color = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        });
+        element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        element.style.color = '#000';
+        
+        atualizarValorResumo();
+    }
+
+    function atualizarValorResumo() {
+        const valor = parseFloat(document.getElementById('valor').value) || 0;
+        const tipoValor = document.getElementById('tipo_valor').value;
+        const resumoDiv = document.getElementById('valor-resumo');
+        const infoDiv = document.getElementById('valor-info');
+        
+        if (valor > 0 && numerosArray.length > 0) {
+            resumoDiv.classList.remove('hidden');
+            
+            if (tipoValor === 'por_numero') {
+                const total = valor * numerosArray.length;
+                infoDiv.innerHTML = `💰 <strong>R$ ${valor.toFixed(2)}</strong> por número × <strong>${numerosArray.length}</strong> números = <strong>R$ ${total.toFixed(2)}</strong> total`;
+            } else {
+                const porNumero = valor / numerosArray.length;
+                infoDiv.innerHTML = `💰 <strong>R$ ${valor.toFixed(2)}</strong> total ÷ <strong>${numerosArray.length}</strong> números = <strong>R$ ${porNumero.toFixed(2)}</strong> por número`;
+            }
+        } else {
+            resumoDiv.classList.add('hidden');
+        }
+    }
+
+    function atualizarResumo() {
+        document.getElementById('resumo-horario').textContent = document.getElementById('horario').value || '-';
+        document.getElementById('resumo-tipo-sorteio').textContent = document.getElementById('tipo_sorteio').value || '-';
+        document.getElementById('resumo-tipo-aposta').textContent = document.getElementById('tipo_aposta').value || '-';
+        document.getElementById('resumo-premio').textContent = document.getElementById('premio').value || '-';
+        document.getElementById('resumo-numeros').textContent = numerosArray.length > 0 ? `${numerosArray.length} número(s)` : '-';
+        
+        const tipoValor = document.getElementById('tipo_valor').value;
+        document.getElementById('resumo-tipo-valor').textContent = tipoValor === 'por_numero' ? 'Por Número' : 'Total';
+        
+        const valor = parseFloat(document.getElementById('valor').value) || 0;
+        let valorTotal = 0;
+        
+        if (tipoValor === 'por_numero') {
+            valorTotal = valor * numerosArray.length;
+        } else {
+            valorTotal = valor;
+        }
+        
+        document.getElementById('resumo-valor-total').textContent = `R$ ${valorTotal.toFixed(2)}`;
+    }
+
+    // Event listeners
+    document.getElementById('numeros-input').addEventListener('input', function() {
+        processarNumeros();
+    });
+
+    document.getElementById('valor').addEventListener('input', function() {
+        atualizarValorResumo();
+    });
+
+    // Formulário de aposta
     document.getElementById('aposta-form').addEventListener('submit', function(e) {
         e.preventDefault();
         
-        // Validações básicas
-        const horario = document.getElementById('horario').value;
-        const tipoSorteio = document.getElementById('tipo_sorteio').value;
-        const tipoAposta = document.getElementById('tipo_aposta').value;
-        const premio = document.getElementById('premio').value;
-        const numero = document.getElementById('numero').value;
-        const valor = document.getElementById('valor').value;
-        
-        if (!horario || !tipoSorteio || !tipoAposta || !premio || !numero || !valor) {
-            alert('Por favor, preencha todos os campos obrigatórios!');
+        // Validações finais
+        if (numerosArray.length === 0) {
+            alert('Por favor, adicione pelo menos um número!');
+            nextStep(4);
             return;
         }
         
-        // Aqui você pode adicionar a lógica de envio para o backend
+        const valor = parseFloat(document.getElementById('valor').value);
+        if (!valor || valor <= 0) {
+            alert('Por favor, informe um valor válido!');
+            nextStep(5);
+            return;
+        }
+        
+        // Prepara dados para envio
+        const tipoValor = document.getElementById('tipo_valor').value;
+        const valorPorNumero = tipoValor === 'por_numero' ? valor : (valor / numerosArray.length);
+        
         const formData = {
-            horario: horario,
-            tipo_sorteio: tipoSorteio,
-            tipo_aposta: tipoAposta,
-            premio: premio,
-            numero: numero,
-            valor: valor
+            horario: document.getElementById('horario').value,
+            tipo_sorteio: document.getElementById('tipo_sorteio').value,
+            tipo_aposta: document.getElementById('tipo_aposta').value,
+            premio: document.getElementById('premio').value,
+            numeros: numerosArray,
+            tipo_valor: tipoValor,
+            valor: valor,
+            valor_por_numero: valorPorNumero,
+            valor_total: tipoValor === 'por_numero' ? (valor * numerosArray.length) : valor
         };
         
         console.log('Dados da aposta:', formData);
-        alert('Funcionalidade de aposta será implementada em breve!\n\nDados:\n' + JSON.stringify(formData, null, 2));
+        
+        // Aqui você pode adicionar a lógica de envio para o backend
+        // Por enquanto, apenas mostra os dados
+        alert('Aposta preparada!\n\n' + 
+              `Horário: ${formData.horario}\n` +
+              `Tipo: ${formData.tipo_sorteio}\n` +
+              `Aposta: ${formData.tipo_aposta}\n` +
+              `Prêmio: ${formData.premio}\n` +
+              `Números: ${formData.numeros.join(', ')}\n` +
+              `Valor Total: R$ ${formData.valor_total.toFixed(2)}\n\n` +
+              'Funcionalidade de envio será implementada em breve!');
     });
 </script>
 
@@ -713,6 +1050,67 @@
     input[type="date"]::-webkit-inner-spin-button,
     input[type="date"]::-webkit-clear-button {
         filter: invert(1);
+    }
+    
+    /* Wizard Styles */
+    .wizard-step {
+        flex: 0 0 auto;
+    }
+    .wizard-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+        transition: all 0.3s;
+        background-color: {{ $custom['card_color'] ?? '#1e2319' }};
+        color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+        border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+    }
+    .wizard-step.active .wizard-circle {
+        background-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+        color: #000;
+        transform: scale(1.1);
+    }
+    .wizard-label {
+        font-size: 12px;
+        color: {{ $custom['text_color'] ?? '#ffffff' }};
+        opacity: 0.7;
+        transition: opacity 0.3s;
+    }
+    .wizard-step.active .wizard-label {
+        opacity: 1;
+        font-weight: bold;
+    }
+    .wizard-line {
+        flex: 1;
+        height: 2px;
+        background-color: {{ $custom['card_color'] ?? '#1e2319' }};
+        margin: 0 10px;
+        position: relative;
+    }
+    .wizard-content {
+        animation: fadeIn 0.3s ease-in;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 640px) {
+        .wizard-label {
+            display: none;
+        }
+        .wizard-circle {
+            width: 35px;
+            height: 35px;
+            font-size: 12px;
+        }
+        .wizard-line {
+            margin: 0 5px;
+        }
     }
 </style>
 </body>
