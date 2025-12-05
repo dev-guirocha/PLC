@@ -226,7 +226,7 @@
                         <div class="flex-1 flex items-center">
                             <div id="wizard-step-1" class="wizard-step active flex items-center">
                                 <div class="wizard-circle">1</div>
-                                <span class="wizard-label ml-2">Horário</span>
+                                <span class="wizard-label ml-2">Sorteio</span>
                             </div>
                             <div class="wizard-line"></div>
                             <div id="wizard-step-2" class="wizard-step flex items-center">
@@ -260,46 +260,17 @@
                 <form id="aposta-form" class="space-y-6">
                     @csrf
                     
-                    <!-- PASSO 1: Horário e Tipo de Sorteio -->
+                    <!-- PASSO 1: Tipo de Sorteio (horário automático) -->
                     <div id="step-1" class="wizard-content">
-                        <h3 class="text-xl font-bold mb-4 text-white">Passo 1: Horário e Tipo de Sorteio</h3>
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 1: Tipo de Sorteio</h3>
+                        <p class="text-sm mb-6 text-gray-400">
+                            ⏰ O horário será definido automaticamente conforme o tipo de sorteio selecionado
+                        </p>
                         
-                        <!-- Seleção de Horário -->
-                        <div class="mb-6">
+                        <div>
                             <label class="block text-lg font-bold mb-4 text-white">
-                                ⏰ Horário do Sorteio
+                                🎯 Tipo de Sorteio
                             </label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            <button type="button" onclick="selectHorario('09:00', this)" class="horario-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                09:00
-                            </button>
-                            <button type="button" onclick="selectHorario('11:00', this)" class="horario-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                11:00
-                            </button>
-                            <button type="button" onclick="selectHorario('14:00', this)" class="horario-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                14:00
-                            </button>
-                            <button type="button" onclick="selectHorario('16:00', this)" class="horario-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                16:00
-                            </button>
-                            <button type="button" onclick="selectHorario('18:00', this)" class="horario-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                18:00
-                            </button>
-                            <button type="button" onclick="selectHorario('20:00', this)" class="horario-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                20:00
-                            </button>
-                            <button type="button" onclick="selectHorario('21:00', this)" class="horario-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                21:00
-                            </button>
-                        </div>
-                        <input type="hidden" id="horario" name="horario" required>
-                    </div>
-
-                    <!-- Tipo de Sorteio -->
-                    <div>
-                        <label class="block text-lg font-bold mb-4 text-white">
-                            🎯 Tipo de Sorteio
-                        </label>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <button type="button" onclick="selectTipo('PPT', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 PPT
@@ -324,6 +295,14 @@
                             </button>
                         </div>
                             <input type="hidden" id="tipo_sorteio" name="tipo_sorteio" required>
+                            <input type="hidden" id="horario" name="horario" required>
+                            
+                            <!-- Mostra o horário selecionado -->
+                            <div id="horario-selecionado" class="mt-4 p-4 rounded-lg hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                <p class="text-sm text-white">
+                                    <strong>⏰ Horário:</strong> <span id="horario-texto" class="text-title font-bold">-</span>
+                                </p>
+                            </div>
                         </div>
                         
                         <div class="flex justify-end mt-6">
@@ -735,20 +714,36 @@
         activeButton.style.color = '#000';
     }
 
-    // Seleção de horário
-    function selectHorario(horario, element) {
-        document.getElementById('horario').value = horario;
-        document.querySelectorAll('.horario-btn').forEach(btn => {
-            btn.style.backgroundColor = '{{ $custom["card_color"] ?? "#1e2319" }}';
-            btn.style.color = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
-        });
-        element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
-        element.style.color = '#000';
-    }
+    // Mapeamento de tipo de sorteio para horário
+    const horariosPorTipo = {
+        'PPT': '09:00',
+        'PTM': '11:00',
+        'PT': '14:00',
+        'PTV': '16:00',
+        'PTN': '18:00',
+        'FEDERAL': '20:00',
+        'CORUJA': '21:00'
+    };
 
-    // Seleção de tipo
+    // Seleção de tipo (define horário automaticamente)
     function selectTipo(tipo, element) {
         document.getElementById('tipo_sorteio').value = tipo;
+        
+        // Define o horário automaticamente
+        const horario = horariosPorTipo[tipo] || '';
+        document.getElementById('horario').value = horario;
+        
+        // Mostra o horário selecionado
+        const horarioDiv = document.getElementById('horario-selecionado');
+        const horarioTexto = document.getElementById('horario-texto');
+        if (horario) {
+            horarioDiv.classList.remove('hidden');
+            horarioTexto.textContent = horario + 'h';
+        } else {
+            horarioDiv.classList.add('hidden');
+        }
+        
+        // Atualiza visual dos botões
         document.querySelectorAll('.tipo-btn').forEach(btn => {
             btn.style.backgroundColor = '{{ $custom["card_color"] ?? "#1e2319" }}';
             btn.style.color = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
@@ -830,8 +825,8 @@
     function nextStep(step) {
         // Validação antes de avançar
         if (currentStep === 1) {
-            if (!document.getElementById('horario').value || !document.getElementById('tipo_sorteio').value) {
-                alert('Por favor, selecione o horário e tipo de sorteio!');
+            if (!document.getElementById('tipo_sorteio').value) {
+                alert('Por favor, selecione o tipo de sorteio!');
                 return;
             }
         } else if (currentStep === 2) {
@@ -941,8 +936,10 @@
     }
 
     function atualizarResumo() {
-        document.getElementById('resumo-horario').textContent = document.getElementById('horario').value || '-';
-        document.getElementById('resumo-tipo-sorteio').textContent = document.getElementById('tipo_sorteio').value || '-';
+        const tipoSorteio = document.getElementById('tipo_sorteio').value;
+        const horario = document.getElementById('horario').value || horariosPorTipo[tipoSorteio] || '-';
+        document.getElementById('resumo-horario').textContent = horario;
+        document.getElementById('resumo-tipo-sorteio').textContent = tipoSorteio || '-';
         document.getElementById('resumo-tipo-aposta').textContent = document.getElementById('tipo_aposta').value || '-';
         document.getElementById('resumo-premio').textContent = document.getElementById('premio').value || '-';
         document.getElementById('resumo-numeros').textContent = numerosArray.length > 0 ? `${numerosArray.length} número(s)` : '-';
@@ -993,9 +990,13 @@
         const tipoValor = document.getElementById('tipo_valor').value;
         const valorPorNumero = tipoValor === 'por_numero' ? valor : (valor / numerosArray.length);
         
+        // Garante que o horário está definido (caso não tenha sido selecionado)
+        const tipoSorteio = document.getElementById('tipo_sorteio').value;
+        const horario = document.getElementById('horario').value || horariosPorTipo[tipoSorteio] || '';
+        
         const formData = {
-            horario: document.getElementById('horario').value,
-            tipo_sorteio: document.getElementById('tipo_sorteio').value,
+            horario: horario,
+            tipo_sorteio: tipoSorteio,
             tipo_aposta: document.getElementById('tipo_aposta').value,
             premio: document.getElementById('premio').value,
             numeros: numerosArray,
