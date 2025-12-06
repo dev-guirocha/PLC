@@ -1075,6 +1075,12 @@
                 alert('Você precisa estar logado para apostar.');
                 return;
             }
+            if (resp.status === 402) {
+                const msg = data.error || 'Saldo insuficiente. Você será redirecionado para recarregar.';
+                alert(msg);
+                window.location.href = data.redirect || '/profile/wallet';
+                return;
+            }
             if (!resp.ok) {
                 const msg = data.error || 'Erro ao registrar aposta.';
                 alert(msg);

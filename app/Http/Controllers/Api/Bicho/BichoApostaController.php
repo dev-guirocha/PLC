@@ -87,13 +87,15 @@ class BichoApostaController extends Controller
             ? $valor
             : ($valor / count($numeros));
 
-        // Valida saldo
-        $saldoDisponivel = (float) $wallet->balance + (float) $wallet->balance_bonus + (float) $wallet->balance_withdrawal;
+        // Saldo apenas real (balance)
+        $saldoDisponivel = (float) $wallet->balance;
         if ($saldoDisponivel < $valorTotal) {
             return response()->json([
                 'error' => 'Saldo insuficiente para realizar a aposta.',
                 'saldo_disponivel' => number_format($saldoDisponivel, 2, ',', '.'),
-            ], 400);
+                'action' => 'deposit',
+                'redirect' => '/profile/wallet'
+            ], 402);
         }
 
         try {
@@ -136,36 +138,11 @@ class BichoApostaController extends Controller
      */
     private function debitarSaldo($wallet, float $valorTotal): void
     {
-        $restante = $valorTotal;
-
-        if ($wallet->balance_bonus > 0) {
-            $usaBonus = min($wallet->balance_bonus, $restante);
-            if ($usaBonus > 0) {
-                $wallet->decrement('balance_bonus', $usaBonus);
-                $restante -= $usaBonus;
-            }
-        }
-
-        if ($restante > 0 && $wallet->balance > 0) {
-            $usaBalance = min($wallet->balance, $restante);
-            if ($usaBalance > 0) {
-                $wallet->decrement('balance', $usaBalance);
-                $restante -= $usaBalance;
-            }
-        }
-
-        if ($restante > 0 && $wallet->balance_withdrawal > 0) {
-            $usaSaque = min($wallet->balance_withdrawal, $restante);
-            if ($usaSaque > 0) {
-                $wallet->decrement('balance_withdrawal', $usaSaque);
-                $restante -= $usaSaque;
-            }
-        }
-
-        if ($restante > 0) {
-            // fallback: se algo mudou no meio da transação
+        // Debita somente saldo real (balance)
+        if ($wallet->balance < $valorTotal) {
             throw new \RuntimeException('Saldo insuficiente');
         }
+        $wallet->decrement('balance', $valorTotal);
     }
 }
 
