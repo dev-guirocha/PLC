@@ -48,7 +48,7 @@ class BichoApostaController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $user = auth('api')->user() ?? auth()->user();
         if (!$user) {
             return response()->json(['error' => 'Usuário não autenticado.'], 401);
         }

@@ -18,7 +18,7 @@ class JwtMiddleWare
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if(auth('api')->check()) {
+        if (auth('api')->check() || auth()->check()) {
             return $next($request);
         }
 
