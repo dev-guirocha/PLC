@@ -92,8 +92,8 @@ class BichoApostaController extends Controller
             ? $valor
             : ($valor / count($numeros));
 
-        // Saldo apenas real (balance)
-        $saldoDisponivel = (float) $wallet->balance;
+        // Saldo real: balance + balance_withdrawal (ignora bônus)
+        $saldoDisponivel = (float) $wallet->balance + (float) $wallet->balance_withdrawal;
         if ($saldoDisponivel < $valorTotal) {
             $faltante = $valorTotal - $saldoDisponivel;
             return response()->json([
@@ -145,11 +145,35 @@ class BichoApostaController extends Controller
      */
     private function debitarSaldo($wallet, float $valorTotal): void
     {
-        // Debita somente saldo real (balance)
-        if ($wallet->balance < $valorTotal) {
+        // Debita saldo real: primeiro balance, depois balance_withdrawal
+        $disponivel = (float) $wallet->balance + (float) $wallet->balance_withdrawal;
+        if ($disponivel < $valorTotal) {
             throw new \RuntimeException('Saldo insuficiente');
         }
-        $wallet->decrement('balance', $valorTotal);
+
+        $restante = $valorTotal;
+
+        // Usa balance
+        if ($wallet->balance > 0) {
+            $usaBalance = min($wallet->balance, $restante);
+            if ($usaBalance > 0) {
+                $wallet->decrement('balance', $usaBalance);
+                $restante -= $usaBalance;
+            }
+        }
+
+        // Usa balance_withdrawal se ainda faltar
+        if ($restante > 0 && $wallet->balance_withdrawal > 0) {
+            $usaSaque = min($wallet->balance_withdrawal, $restante);
+            if ($usaSaque > 0) {
+                $wallet->decrement('balance_withdrawal', $usaSaque);
+                $restante -= $usaSaque;
+            }
+        }
+
+        if ($restante > 0) {
+            throw new \RuntimeException('Saldo insuficiente');
+        }
     }
 }
 
