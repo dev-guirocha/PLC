@@ -1,47 +1,59 @@
-@extends('layouts.app')
-
-@section('content')
-<style>
-    .comp-card {
-        background-color: var(--card-color, #1e1e1e);
-        border: 1px solid var(--ci-primary-color, #03fc77);
-        border-radius: 12px;
-        padding: 16px;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-    }
-    .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 10px;
-        border-radius: 9999px;
-        font-size: 12px;
-        font-weight: 700;
-        background: rgba(3,252,119,0.12);
-        color: var(--ci-primary-color, #03fc77);
-    }
-    .status-pill {
-        padding: 4px 10px;
-        border-radius: 9999px;
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-    }
-    .status-paid {
-        background: rgba(3,252,119,0.15);
-        color: var(--ci-primary-color, #03fc77);
-    }
-    .status-pending {
-        background: rgba(255,184,0,0.18);
-        color: #f9d16f;
-    }
-    .grid-comp {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 12px;
-    }
-</style>
-
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Comprovantes - Jogo do Bicho</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    @php $custom = \Helper::getCustom() @endphp
+    <style>
+        body {
+            background-color: {{ $custom['background_geral'] ?? '#002008' }};
+            color: {{ $custom['text_color'] ?? '#ffffff' }};
+            font-family: {{ $custom['font_family_default'] ?? "'Roboto Condensed', sans-serif" }};
+        }
+        .comp-card {
+            background-color: {{ $custom['card_color'] ?? '#1e1e1e' }};
+            border: 1px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(3,252,119,0.12);
+            color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+        }
+        .status-pill {
+            padding: 4px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .status-paid {
+            background: rgba(3,252,119,0.15);
+            color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+        }
+        .status-pending {
+            background: rgba(255,184,0,0.18);
+            color: #f9d16f;
+        }
+        .grid-comp {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 12px;
+        }
+    </style>
+</head>
+<body>
 <div class="max-w-5xl mx-auto px-4 py-8 text-white">
     <div class="flex items-center justify-between mb-6">
         <div>
@@ -120,5 +132,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 </script>
-@endsection
+</body>
+</html>
 
