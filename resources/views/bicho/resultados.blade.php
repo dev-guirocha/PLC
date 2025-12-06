@@ -928,7 +928,7 @@
         // Processa números separados por vírgula ou quebra de linha
         numerosArray = input
             .split(/[,\n]/)
-            .map(n => n.trim())
+            .map(n => n.replace(/[^0-9]/g, '').trim())
             .filter(n => n.length > 0);
 
         // Mostra preview

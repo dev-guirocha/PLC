@@ -49,7 +49,14 @@ class BichoApostaController extends Controller
     public function store(Request $request): JsonResponse
     {
         $user = $request->user();
+        if (!$user) {
+            return response()->json(['error' => 'Usuário não autenticado.'], 401);
+        }
+
         $wallet = $user->wallet;
+        if (!$wallet) {
+            return response()->json(['error' => 'Carteira não encontrada para este usuário.'], 400);
+        }
 
         $validated = $request->validate([
             'origem' => ['required', 'string', function ($attr, $value, $fail) {
@@ -62,7 +69,7 @@ class BichoApostaController extends Controller
             'premio' => ['required', 'string'],
             'horario' => ['nullable', 'string'],
             'numeros' => ['required', 'array', 'min:1'],
-            'numeros.*' => ['string', 'max:50'],
+            'numeros.*' => ['string', 'max:50', 'regex:/^\d+$/'],
             'tipo_valor' => ['required', 'in:por_numero,total'],
             'valor' => ['required', 'numeric', 'min:0.01'],
         ]);
