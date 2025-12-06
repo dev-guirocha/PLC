@@ -88,11 +88,7 @@ else
     warning "NPM não encontrado. Pulando build de assets."
 fi
 
-5. Executar Migrations (Opcional - descomente se necessário)
-============================================
-log "🗄️  Executando migrations..."
-php artisan migrate --force
-log "✓ Migrations executadas"
+
 
 # ============================================
 # 6. Limpar e Otimizar Cache Laravel
