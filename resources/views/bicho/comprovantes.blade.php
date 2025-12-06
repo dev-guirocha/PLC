@@ -1,18 +1,68 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-4xl mx-auto px-4 py-8 text-white">
-    <h1 class="text-2xl font-bold mb-4">Comprovantes - Jogo do Bicho</h1>
+<style>
+    .comp-card {
+        background-color: var(--card-color, #1e1e1e);
+        border: 1px solid var(--ci-primary-color, #03fc77);
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: rgba(3,252,119,0.12);
+        color: var(--ci-primary-color, #03fc77);
+    }
+    .status-pill {
+        padding: 4px 10px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    .status-paid {
+        background: rgba(3,252,119,0.15);
+        color: var(--ci-primary-color, #03fc77);
+    }
+    .status-pending {
+        background: rgba(255,184,0,0.18);
+        color: #f9d16f;
+    }
+    .grid-comp {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+    }
+</style>
 
-    <div id="lista" class="space-y-3"></div>
+<div class="max-w-5xl mx-auto px-4 py-8 text-white">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <p class="text-sm text-gray-300">Histórico</p>
+            <h1 class="text-2xl font-bold">Comprovantes do Jogo do Bicho</h1>
+        </div>
+        <span class="badge">📄 Últimas apostas</span>
+    </div>
 
-    <div id="vazio" class="hidden text-gray-300 text-sm">Nenhum comprovante encontrado.</div>
+    <div id="loading" class="text-sm text-gray-300">Carregando comprovantes...</div>
+    <div id="erro" class="hidden text-sm text-red-300"></div>
+    <div id="vazio" class="hidden text-sm text-gray-300">Nenhum comprovante encontrado.</div>
+    <div id="lista" class="grid-comp mt-4"></div>
 </div>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const lista = document.getElementById('lista');
     const vazio = document.getElementById('vazio');
+    const loading = document.getElementById('loading');
+    const erro = document.getElementById('erro');
 
     const token = localStorage.getItem('token') || sessionStorage.getItem('token');
     fetch('/api/bicho/apostas', {
@@ -23,12 +73,16 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     .then(async resp => {
         const data = await resp.json().catch(() => ({}));
+        loading.classList.add('hidden');
+
         if (resp.status === 401) {
-            lista.innerHTML = '<div class="text-sm text-red-300">Faça login para ver os comprovantes.</div>';
+            erro.classList.remove('hidden');
+            erro.textContent = 'Faça login para ver os comprovantes.';
             return;
         }
         if (!resp.ok || !Array.isArray(data.data)) {
-            lista.innerHTML = '<div class="text-sm text-red-300">Erro ao carregar comprovantes.</div>';
+            erro.classList.remove('hidden');
+            erro.textContent = data.error || 'Erro ao carregar comprovantes.';
             return;
         }
 
@@ -37,23 +91,32 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        lista.innerHTML = data.data.map(item => `
-            <div class="p-4 rounded-lg border" style="border-color: var(--ci-primary-color); background-color: var(--card-color);">
-                <div class="flex justify-between items-center mb-2">
-                    <span class="font-bold text-white">Comprovante: ${item.comprovante_code}</span>
-                    <span class="text-xs text-gray-300">${item.created_at ?? ''}</span>
+        lista.innerHTML = data.data.map(item => {
+            const statusClass = (item.status || '').toLowerCase() === 'pago' ? 'status-paid' : 'status-pending';
+            const numeros = (item.numeros || []).join(', ');
+            return `
+                <div class="comp-card">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <p class="text-xs text-gray-400">Comprovante</p>
+                            <p class="text-lg font-bold">${item.comprovante_code}</p>
+                        </div>
+                        <span class="status-pill ${statusClass}">${item.status ?? ''}</span>
+                    </div>
+                    <p class="text-sm text-gray-300">Origem: <span class="text-white font-semibold">${item.origem}</span></p>
+                    <p class="text-sm text-gray-300">Tipo: <span class="text-white font-semibold">${item.tipo_sorteio} - ${item.tipo_aposta}</span></p>
+                    <p class="text-sm text-gray-300">Prêmio: <span class="text-white font-semibold">${item.premio}</span></p>
+                    <p class="text-sm text-gray-300">Números: <span class="text-white font-semibold">${numeros}</span></p>
+                    <p class="text-sm text-gray-300">Valor total: <span class="text-white font-semibold">R$ ${Number(item.valor_total).toFixed(2)}</span></p>
+                    <p class="text-xs text-gray-400 mt-2">${item.created_at ?? ''}</p>
                 </div>
-                <p class="text-sm text-gray-300">Origem: <span class="text-white font-semibold">${item.origem}</span></p>
-                <p class="text-sm text-gray-300">Tipo: <span class="text-white font-semibold">${item.tipo_sorteio} - ${item.tipo_aposta}</span></p>
-                <p class="text-sm text-gray-300">Prêmio: <span class="text-white font-semibold">${item.premio}</span></p>
-                <p class="text-sm text-gray-300">Números: <span class="text-white font-semibold">${(item.numeros || []).join(', ')}</span></p>
-                <p class="text-sm text-gray-300">Valor total: <span class="text-white font-semibold">R$ ${Number(item.valor_total).toFixed(2)}</span></p>
-                <p class="text-sm text-gray-300">Status: <span class="text-white font-semibold">${item.status}</span></p>
-            </div>
-        `).join('');
+            `;
+        }).join('');
     })
     .catch(() => {
-        lista.innerHTML = '<div class="text-sm text-red-300">Erro ao carregar comprovantes.</div>';
+        loading.classList.add('hidden');
+        erro.classList.remove('hidden');
+        erro.textContent = 'Erro ao carregar comprovantes.';
     });
 });
 </script>
