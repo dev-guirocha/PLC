@@ -106,6 +106,9 @@ document.addEventListener('DOMContentLoaded', () => {
         lista.innerHTML = data.data.map(item => {
             const statusClass = (item.status || '').toLowerCase() === 'pago' ? 'status-paid' : 'status-pending';
             const numeros = (item.numeros || []).join(', ');
+            const res = (item.resultado_status || 'pendente').toLowerCase();
+            const resLabel = res === 'win' ? 'Ganhou' : (res === 'lose' ? 'Perdeu' : 'Pendente');
+            const valorGanho = Number(item.valor_ganho || 0).toFixed(2);
             return `
                 <div class="comp-card">
                     <div class="flex justify-between items-start mb-2">
@@ -120,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="text-sm text-gray-300">Prêmio: <span class="text-white font-semibold">${item.premio}</span></p>
                     <p class="text-sm text-gray-300">Números: <span class="text-white font-semibold">${numeros}</span></p>
                     <p class="text-sm text-gray-300">Valor total: <span class="text-white font-semibold">R$ ${Number(item.valor_total).toFixed(2)}</span></p>
+                    <p class="text-sm text-gray-300">Resultado: <span class="text-white font-semibold">${resLabel}</span> ${res === 'win' ? `(R$ ${valorGanho})` : ''}</p>
                     <p class="text-xs text-gray-400 mt-2">${item.created_at ?? ''}</p>
                 </div>
             `;

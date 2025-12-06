@@ -25,6 +25,8 @@ class BichoAposta extends Model
         'valor_por_numero',
         'valor_total',
         'status',
+        'resultado_status',
+        'valor_ganho',
         'comprovante_code',
     ];
 
@@ -33,6 +35,7 @@ class BichoAposta extends Model
         'valor' => 'decimal:2',
         'valor_por_numero' => 'decimal:2',
         'valor_total' => 'decimal:2',
+        'valor_ganho' => 'decimal:2',
     ];
 
     public function user(): BelongsTo

@@ -122,6 +122,8 @@ class BichoApostaController extends Controller
                     'valor_por_numero' => $valorPorNumero,
                     'valor_total' => $valorTotal,
                     'status' => 'pago',
+                    'resultado_status' => 'pendente',
+                    'valor_ganho' => 0,
                     'comprovante_code' => $this->gerarComprovante(),
                 ]);
             });
