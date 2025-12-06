@@ -1076,9 +1076,10 @@
                 return;
             }
             if (resp.status === 402) {
-                const msg = data.error || 'Saldo insuficiente. Você será redirecionado para recarregar.';
-                alert(msg);
-                window.location.href = data.redirect || '/profile/wallet';
+                const faltante = data.valor_necessario ? `Falta: R$ ${data.valor_necessario}` : '';
+                const msg = data.error || 'Saldo insuficiente para realizar a aposta.';
+                alert(`${msg}\n${faltante}\nVocê será redirecionado para depositar.`);
+                window.location.href = data.redirect || '/profile/deposit';
                 return;
             }
             if (!resp.ok) {

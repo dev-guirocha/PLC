@@ -95,11 +95,13 @@ class BichoApostaController extends Controller
         // Saldo apenas real (balance)
         $saldoDisponivel = (float) $wallet->balance;
         if ($saldoDisponivel < $valorTotal) {
+            $faltante = $valorTotal - $saldoDisponivel;
             return response()->json([
                 'error' => 'Saldo insuficiente para realizar a aposta.',
                 'saldo_disponivel' => number_format($saldoDisponivel, 2, ',', '.'),
+                'valor_necessario' => number_format($faltante, 2, ',', '.'),
                 'action' => 'deposit',
-                'redirect' => '/profile/wallet'
+                'redirect' => '/profile/deposit'
             ], 402);
         }
 
