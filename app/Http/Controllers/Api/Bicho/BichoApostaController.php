@@ -28,7 +28,12 @@ class BichoApostaController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $apostas = BichoAposta::where('user_id', $request->user()->id)
+        $user = auth('api')->user() ?? auth()->user();
+        if (!$user) {
+            return response()->json(['error' => 'Usuário não autenticado.'], 401);
+        }
+
+        $apostas = BichoAposta::where('user_id', $user->id)
             ->latest()
             ->paginate(50);
 
