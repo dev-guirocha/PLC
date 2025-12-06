@@ -8,6 +8,16 @@
     <script src="https://cdn.tailwindcss.com"></script>
     @php $custom = \Helper::getCustom() @endphp
     <style>
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
         body {
             background-color: {{ $custom['background_geral'] ?? '#002008' }};
             color: {{ $custom['text_color'] ?? '#ffffff' }};
