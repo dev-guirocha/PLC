@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('users')) {
+            throw new \RuntimeException("A tabela 'users' não existe. Rode as migrations padrão antes desta (2014_10_12_000000_create_users_table).");
+        }
+
         Schema::create('bicho_apostas', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
