@@ -688,7 +688,7 @@
                                 </div>
                                 <div class="flex justify-between border-t pt-3 mt-3" style="border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                     <span class="text-lg font-bold text-white">💵 Valor Total:</span>
-                                    <span class="text-lg font-bold text-title" id="resumo-valor-total">R$ 0,00</span>
+                                    <span class="text-lg font-bold text-white" id="resumo-valor-total">R$ 0,00</span>
                                 </div>
                             </div>
                         </div>
