@@ -259,6 +259,34 @@
 
                 <form id="aposta-form" class="space-y-6">
                     @csrf
+
+                    <!-- NOVO: Origem da Aposta (vem antes de tudo) -->
+                    <div class="wizard-content">
+                        <h3 class="text-xl font-bold mb-4 text-white">Origem da Aposta</h3>
+                        <p class="text-sm mb-6 text-gray-400">
+                            Escolha de onde é a aposta. Esta informação aparece no comprovante.
+                        </p>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            @php
+                                $origens = [
+                                    'Rio/Federal',
+                                    'Maluquinha',
+                                    'Bahia',
+                                    'Lotece/Lotep',
+                                    'Sao Paulo',
+                                    'Capital',
+                                    'Nacional',
+                                    'Look/Goias',
+                                ];
+                            @endphp
+                            @foreach ($origens as $origem)
+                                <button type="button" onclick="selectOrigem('{{ $origem }}', this)" class="origem-btn px-4 py-3 rounded-lg font-bold text-sm transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                                    {{ $origem }}
+                                </button>
+                            @endforeach
+                        </div>
+                        <input type="hidden" id="origem" name="origem" required>
+                    </div>
                     
                     <!-- PASSO 1: Tipo de Sorteio (horário automático) -->
                     <div id="step-1" class="wizard-content">
@@ -635,6 +663,10 @@
                                     <span class="text-white font-bold" id="resumo-horario">-</span>
                                 </div>
                                 <div class="flex justify-between">
+                                    <span class="text-gray-400">🏁 Origem:</span>
+                                    <span class="text-white font-bold" id="resumo-origem">-</span>
+                                </div>
+                                <div class="flex justify-between">
                                     <span class="text-gray-400">🎯 Tipo de Sorteio:</span>
                                     <span class="text-white font-bold" id="resumo-tipo-sorteio">-</span>
                                 </div>
@@ -712,6 +744,17 @@
         const activeButton = document.getElementById('tab-' + tabName);
         activeButton.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
         activeButton.style.color = '#000';
+    }
+
+    function selectOrigem(origem, element) {
+        document.getElementById('origem').value = origem;
+        document.querySelectorAll('.origem-btn').forEach(btn => {
+            btn.style.backgroundColor = '{{ $custom["card_color"] ?? "#1e2319" }}';
+            btn.style.color = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        });
+        element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+        element.style.color = '#000';
+        atualizarResumo();
     }
 
     // Mapeamento de tipo de sorteio para horário
@@ -939,6 +982,7 @@
         const tipoSorteio = document.getElementById('tipo_sorteio').value;
         const horario = document.getElementById('horario').value || horariosPorTipo[tipoSorteio] || '-';
         document.getElementById('resumo-horario').textContent = horario;
+        document.getElementById('resumo-origem').textContent = document.getElementById('origem').value || '-';
         document.getElementById('resumo-tipo-sorteio').textContent = tipoSorteio || '-';
         document.getElementById('resumo-tipo-aposta').textContent = document.getElementById('tipo_aposta').value || '-';
         document.getElementById('resumo-premio').textContent = document.getElementById('premio').value || '-';
@@ -972,6 +1016,13 @@
     document.getElementById('aposta-form').addEventListener('submit', function(e) {
         e.preventDefault();
         
+        // Origem obrigatória
+        const origem = document.getElementById('origem').value;
+        if (!origem) {
+            alert('Selecione a origem da aposta.');
+            return;
+        }
+
         // Validações finais
         if (numerosArray.length === 0) {
             alert('Por favor, adicione pelo menos um número!');
@@ -995,6 +1046,7 @@
         const horario = document.getElementById('horario').value || horariosPorTipo[tipoSorteio] || '';
         
         const formData = {
+            origem: origem,
             horario: horario,
             tipo_sorteio: tipoSorteio,
             tipo_aposta: document.getElementById('tipo_aposta').value,
@@ -1006,18 +1058,47 @@
             valor_total: tipoValor === 'por_numero' ? (valor * numerosArray.length) : valor
         };
         
-        console.log('Dados da aposta:', formData);
-        
-        // Aqui você pode adicionar a lógica de envio para o backend
-        // Por enquanto, apenas mostra os dados
-        alert('Aposta preparada!\n\n' + 
-              `Horário: ${formData.horario}\n` +
-              `Tipo: ${formData.tipo_sorteio}\n` +
-              `Aposta: ${formData.tipo_aposta}\n` +
-              `Prêmio: ${formData.premio}\n` +
-              `Números: ${formData.numeros.join(', ')}\n` +
-              `Valor Total: R$ ${formData.valor_total.toFixed(2)}\n\n` +
-              'Funcionalidade de envio será implementada em breve!');
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+
+        fetch('/api/bicho/apostas', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify(formData),
+        })
+        .then(async (resp) => {
+            const data = await resp.json().catch(() => ({}));
+            if (resp.status === 401) {
+                alert('Você precisa estar logado para apostar.');
+                return;
+            }
+            if (!resp.ok) {
+                const msg = data.error || 'Erro ao registrar aposta.';
+                alert(msg);
+                return;
+            }
+
+            const comp = data.comprovante;
+            alert(
+                'Aposta registrada!\n\n' +
+                `Comprovante: ${comp.comprovante_code}\n` +
+                `Origem: ${comp.origem}\n` +
+                `Horário: ${comp.horario || formData.horario}\n` +
+                `Tipo: ${comp.tipo_sorteio}\n` +
+                `Aposta: ${comp.tipo_aposta}\n` +
+                `Prêmio: ${comp.premio}\n` +
+                `Números: ${comp.numeros.join(', ')}\n` +
+                `Valor Total: R$ ${Number(comp.valor_total).toFixed(2)}`
+            );
+            document.getElementById('aposta-form').reset();
+            numerosArray = [];
+            document.getElementById('numeros-preview').classList.add('hidden');
+            atualizarResumo();
+        })
+        .catch(() => alert('Erro ao conectar. Tente novamente.'));
     });
 </script>
 

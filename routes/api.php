@@ -108,6 +108,12 @@ Route::group(['middleware' => ['auth.jwt']], function () {
             include_once(__DIR__ . '/groups/api/wallet/deposit.php');
             include_once(__DIR__ . '/groups/api/wallet/withdraw.php');
         });
+
+    Route::prefix('bicho')
+        ->group(function ()
+        {
+            include_once(__DIR__ . '/groups/api/bicho/index.php');
+        });
 });
 
 
