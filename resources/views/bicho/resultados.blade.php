@@ -1097,6 +1097,9 @@
             numerosArray = [];
             document.getElementById('numeros-preview').classList.add('hidden');
             atualizarResumo();
+
+            // Redireciona para a home após confirmar
+            window.location.href = '/';
         })
         .catch(() => alert('Erro ao conectar. Tente novamente.'));
     });

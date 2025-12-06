@@ -98,6 +98,9 @@ Route::prefix('bicho')->group(function () {
     Route::get('/test', [BichoResultadoController::class, 'test'])->name('bicho.test');
     Route::get('/resultados', [BichoResultadoController::class, 'index'])->name('bicho.resultados');
     Route::get('/debug', [BichoResultadoController::class, 'debug'])->name('bicho.debug');
+    Route::get('/comprovantes', function () {
+        return view('bicho.comprovantes');
+    })->name('bicho.comprovantes');
 });
 
 Route::prefix('api/bicho')->group(function () {

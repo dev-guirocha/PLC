@@ -498,5 +498,34 @@
             </script>
         @endif
 
+        <script>
+            // Injeta item "Comprovante Jogo do Bicho" no menu do perfil, se existir o dropdown
+            document.addEventListener('DOMContentLoaded', () => {
+                const menus = document.querySelectorAll('ul[role="none"]');
+                menus.forEach(ul => {
+                    const jaExiste = Array.from(ul.querySelectorAll('a')).some(a => a.getAttribute('href') === '/bicho/comprovantes');
+                    if (jaExiste) return;
+
+                    const li = document.createElement('li');
+                    li.className = 'hover-menu';
+                    li.innerHTML = `
+                        <a href="/bicho/comprovantes" class="flex items-center block px-4 py-2 text-sm" role="menuitem" style="color: var(--navbar_perfil_modal_text_modal);">
+                            <span class="pr-3" style="color: var(--navbar_perfil_modal_icon_color);">
+                                <i class="fa-duotone fa-ticket"></i>
+                            </span>
+                            <p style="font-weight: bold;">Comprovante Jogo do Bicho</p>
+                        </a>
+                    `;
+                    // Insere antes da linha divisória se existir, senão no fim
+                    const divider = ul.querySelector('div[style*="height: 1px"]');
+                    if (divider) {
+                        ul.insertBefore(li, divider);
+                    } else {
+                        ul.appendChild(li);
+                    }
+                });
+            });
+        </script>
+
     </body>
 </html>
