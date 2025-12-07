@@ -1098,7 +1098,7 @@
             .filter(n => n.length > 0);
 
         // Valida conforme o tipo selecionado
-        const tipoSelecionado = document.getElementById('tipo_aposta').value;
+        const tipoSelecionado = document.getElementById('tipo_aposta').value || 'DEZENA';
         const { validos, invalidos, avisoQuantidade } = validarNumerosPorTipo(tipoSelecionado, brutos);
         numerosArray = validos;
 
