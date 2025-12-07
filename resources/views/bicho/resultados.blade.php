@@ -398,14 +398,10 @@
                             </div>
                             <div id="wizard-step-4" class="wizard-step flex items-center flex-row">
                                 <div class="wizard-circle">4</div>
-                                <span class="wizard-label ml-2" style="color: #ffffff !important;">Números</span>
+                                <span class="wizard-label ml-2" style="color: #ffffff !important;">Valor</span>
                             </div>
                             <div id="wizard-step-5" class="wizard-step flex items-center flex-row">
                                 <div class="wizard-circle">5</div>
-                                <span class="wizard-label ml-2" style="color: #ffffff !important;">Valor</span>
-                            </div>
-                            <div id="wizard-step-6" class="wizard-step flex items-center flex-row">
-                                <div class="wizard-circle">6</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Confirmar</span>
                             </div>
                         </div>
@@ -718,48 +714,9 @@
                         </div>
                     </div>
 
-                    <!-- PASSO 4: Números (múltiplos) -->
+                    <!-- PASSO 4: Valor e Tipo de Valor -->
                     <div id="step-4" class="wizard-content hidden">
-                        <h3 class="text-xl font-bold mb-4 text-white">Passo 4: Números da Aposta</h3>
-                        
-                        <div class="mb-4">
-                            <label class="block text-sm font-bold mb-2 text-white">
-                                🔢 Digite os números (um por linha ou separados por vírgula)
-                            </label>
-                            <textarea 
-                                id="numeros-input" 
-                                name="numeros"
-                                rows="6"
-                                placeholder="Ex: 1234&#10;5678&#10;9012&#10;ou&#10;1234, 5678, 9012"
-                                class="w-full px-4 py-3 rounded-lg border input-field text-white"
-                                required
-                            ></textarea>
-                            <p class="text-xs mt-1 text-gray-400" id="numero-help">
-                                Selecione o tipo de aposta para ver as instruções
-                            </p>
-                            <p class="text-xs mt-2 text-gray-400">
-                                💡 <strong>Dica:</strong> Você pode adicionar múltiplos números. Cada número será uma aposta separada.
-                            </p>
-                        </div>
-                        
-                        <div id="numeros-preview" class="mb-4 p-4 rounded-lg hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }};">
-                            <p class="text-sm font-bold mb-2 text-white">Números adicionados:</p>
-                            <div id="numeros-list" class="flex flex-wrap gap-2"></div>
-                        </div>
-                        
-                        <div class="flex justify-between mt-6">
-                            <button type="button" onclick="prevStep(3)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                ← Voltar
-                            </button>
-                            <button type="button" onclick="nextStep(5)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
-                                Próximo →
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- PASSO 5: Valor e Tipo de Valor -->
-                    <div id="step-5" class="wizard-content hidden">
-                        <h3 class="text-xl font-bold mb-4 text-white">Passo 5: Valor da Aposta</h3>
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 4: Valor da Aposta</h3>
                         
                         <div class="mb-6">
                             <label class="block text-sm font-bold mb-3 text-white">
@@ -798,18 +755,18 @@
                         </div>
                         
                         <div class="flex justify-between mt-6">
-                            <button type="button" onclick="prevStep(4)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                            <button type="button" onclick="prevStep(3)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 ← Voltar
                             </button>
-                            <button type="button" onclick="nextStep(6)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
+                            <button type="button" onclick="nextStep(5)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
                                 Próximo →
                             </button>
                         </div>
                     </div>
 
-                    <!-- PASSO 6: Resumo e Confirmação -->
-                    <div id="step-6" class="wizard-content hidden">
-                        <h3 class="text-xl font-bold mb-4 text-white">Passo 6: Resumo da Aposta</h3>
+                    <!-- PASSO 5: Resumo e Confirmação -->
+                    <div id="step-5" class="wizard-content hidden">
+                        <h3 class="text-xl font-bold mb-4 text-white">Passo 5: Resumo da Aposta</h3>
                         
                         <div class="mb-6 p-6 rounded-lg" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                             <div class="space-y-3">
@@ -849,7 +806,7 @@
                         </div>
                         
                         <div class="flex justify-between mt-6">
-                            <button type="button" onclick="prevStep(5)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                            <button type="button" onclick="prevStep(4)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 ← Voltar
                             </button>
                             <button 
@@ -1038,12 +995,6 @@
                 return;
             }
         } else if (currentStep === 4) {
-            processarNumeros();
-            if (numerosArray.length === 0) {
-                alert('Por favor, adicione pelo menos um número!');
-                return;
-            }
-        } else if (currentStep === 5) {
             if (!document.getElementById('valor').value || parseFloat(document.getElementById('valor').value) <= 0) {
                 alert('Por favor, informe um valor válido!');
                 return;
