@@ -81,7 +81,10 @@
             flex-wrap: wrap !important;
         }
         /* Wizard container - força horizontal */
-        .wizard-progress-container,
+        .wizard-progress-container {
+            overflow: hidden !important;
+            width: 100% !important;
+        }
         .wizard-progress-container > .flex,
         .wizard-progress-container > div > .flex {
             flex-direction: row !important;
@@ -89,6 +92,9 @@
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
+            overflow: hidden !important;
+            width: auto !important;
+            max-width: 100% !important;
         }
         .wizard-progress-container .wizard-step {
             display: inline-flex !important;
@@ -96,11 +102,14 @@
             flex-wrap: nowrap !important;
             flex-shrink: 0 !important;
             flex-grow: 0 !important;
+            min-width: fit-content !important;
         }
         .wizard-progress-container .wizard-line {
             display: inline-block !important;
             flex-shrink: 0 !important;
             flex-grow: 0 !important;
+            min-width: 20px !important;
+            max-width: 30px !important;
         }
         button, .btn, input, select, textarea {
             max-width: 100% !important;
@@ -372,9 +381,9 @@
                 <h2 class="text-2xl font-bold mb-4 text-white">Fazer Aposta</h2>
                 
                 <!-- Wizard Progress -->
-                <div class="mb-8 wizard-progress-container" style="width: 100%; max-width: 100%; overflow-x: auto;">
-                    <div class="flex items-center justify-center mb-2" style="width: 100%; max-width: 100%; flex-direction: row !important; flex-wrap: nowrap !important;">
-                        <div class="flex flex-row items-center justify-center" style="width: 100%; max-width: 100%; flex-wrap: nowrap !important; flex-direction: row !important; gap: 0.5rem;">
+                <div class="mb-8 wizard-progress-container" style="width: 100%; max-width: 100%; overflow: hidden;">
+                    <div class="flex items-center justify-center mb-2" style="width: 100%; max-width: 100%; flex-direction: row !important; flex-wrap: nowrap !important; overflow: hidden;">
+                        <div class="flex flex-row items-center justify-center" style="width: auto; max-width: 100%; flex-wrap: nowrap !important; flex-direction: row !important; gap: 0.5rem; margin: 0 auto;">
                             <div id="wizard-step-1" class="wizard-step active flex items-center flex-row">
                                 <div class="wizard-circle">1</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Sorteio</span>
@@ -1303,18 +1312,19 @@
             flex-wrap: nowrap !important;
         }
     .wizard-circle {
-        width: 40px;
-        height: 40px;
+        width: 35px;
+        height: 35px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: bold;
-        font-size: 14px;
+        font-size: 12px;
         transition: all 0.3s;
         background-color: {{ $custom['card_color'] ?? '#1e2319' }};
         color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};
         border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};
+        flex-shrink: 0;
     }
     .wizard-step.active .wizard-circle {
         background-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};
@@ -1322,11 +1332,12 @@
         transform: scale(1.1);
     }
     .wizard-label {
-        font-size: 12px;
+        font-size: 11px;
         color: #ffffff !important;
         opacity: 1;
         transition: opacity 0.3s;
         white-space: nowrap;
+        margin-left: 4px;
     }
     .wizard-step.active .wizard-label {
         opacity: 1;
@@ -1335,12 +1346,12 @@
     }
         .wizard-line {
             flex: 0 0 auto !important;
-            min-width: 20px !important;
-            max-width: 50px !important;
-            width: 30px !important;
+            min-width: 15px !important;
+            max-width: 25px !important;
+            width: 20px !important;
             height: 2px;
             background-color: {{ $custom['card_color'] ?? '#1e2319' }};
-            margin: 0 10px;
+            margin: 0 5px;
             position: relative;
             display: inline-block !important;
         }
