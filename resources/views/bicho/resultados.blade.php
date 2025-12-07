@@ -89,6 +89,10 @@
             flex-direction: row !important;
             display: flex !important;
             align-items: center !important;
+            white-space: nowrap !important;
+        }
+        .wizard-label {
+            white-space: nowrap !important;
         }
         .wizard-content {
             width: 100% !important;
@@ -202,7 +206,7 @@
 
         <!-- Filtro de Data -->
         <div class="mb-6">
-            <form method="GET" action="/games/jogo-do-bicho" class="flex flex-wrap gap-4 items-end">
+            <form method="GET" action="{{ url('/games/jogo-do-bicho') }}" class="flex flex-wrap gap-4 items-end">
                 <div class="flex-1 min-w-[200px]">
                     <label for="data" class="block text-sm font-medium mb-2 text-white">
                         📅 Filtrar por Data
@@ -220,7 +224,7 @@
                 <div>
                     <button 
                         type="button"
-                        onclick="window.location.href='/games/jogo-do-bicho?data={{ $dataHoje }}'"
+                        onclick="window.location.href='{{ url('/games/jogo-do-bicho') }}?data={{ $dataHoje }}'"
                         class="px-4 py-2 rounded-lg font-medium transition-colors btn-primary"
                     >
                         Hoje
@@ -241,7 +245,7 @@
                         <p class="text-sm mb-4 text-gray-400">
                             <strong>Datas disponíveis:</strong><br>
                             @foreach($datasDisponiveis->take(10) as $data)
-                                <a href="/games/jogo-do-bicho?data={{ $data['value'] }}" 
+                                <a href="{{ url('/games/jogo-do-bicho') }}?data={{ $data['value'] }}" 
                                    class="underline ml-2 inline-block mt-1 text-blue-400 hover:text-blue-300">{{ $data['label'] }}</a>
                             @endforeach
                         </p>
@@ -348,7 +352,7 @@
                 <!-- Wizard Progress -->
                 <div class="mb-8" style="width: 100%; max-width: 100%; overflow-x: auto;">
                     <div class="flex items-center justify-center mb-2" style="width: 100%; max-width: 100%;">
-                        <div class="flex items-center justify-center flex-row" style="width: 100%; max-width: 100%; flex-wrap: nowrap; gap: 0.5rem;">
+                        <div class="flex flex-row items-center justify-center" style="width: 100%; max-width: 100%; flex-wrap: nowrap; gap: 0.5rem;">
                             <div id="wizard-step-1" class="wizard-step active flex items-center flex-row">
                                 <div class="wizard-circle">1</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Sorteio</span>

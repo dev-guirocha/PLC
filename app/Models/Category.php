@@ -38,4 +38,28 @@ class Category extends Model
     {
         return $this->hasMany(Game::class);
     }
+
+    /**
+     * Accessor para URL - garante que use o domínio do .env
+     * @return string
+     */
+    public function getUrlAttribute($value)
+    {
+        if (empty($value)) {
+            return null;
+        }
+        
+        // Se já é uma URL completa, retorna como está
+        if (preg_match('/^https?:\/\//', $value)) {
+            return $value;
+        }
+        
+        // Se começa com /, adiciona o domínio base
+        if (strpos($value, '/') === 0) {
+            return rtrim(config('app.url'), '/') . $value;
+        }
+        
+        // Caso contrário, adiciona o domínio base com /
+        return rtrim(config('app.url'), '/') . '/' . ltrim($value, '/');
+    }
 }

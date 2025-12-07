@@ -15,6 +15,17 @@ class ApplicationController extends Controller
         $path = $request->path();
         
         if ($path === 'games/jogo-do-bicho' || $path === 'casino/provider/all/category/jogo-do-bicho') {
+            // Usa o domínio do .env
+            $baseUrl = config('app.url');
+            // Garante que a URL da categoria use o domínio correto
+            $category = \App\Models\Category::where('slug', 'jogo-do-bicho')->orWhere('name', 'like', '%jogo%do%bicho%')->first();
+            if ($category && $category->url) {
+                // Se a URL não começar com http, adiciona o domínio base
+                if (!preg_match('/^https?:\/\//', $category->url)) {
+                    $category->url = rtrim($baseUrl, '/') . '/' . ltrim($category->url, '/');
+                    $category->save();
+                }
+            }
             $bichoController = new BichoResultadoController();
             return $bichoController->index($request);
         }
