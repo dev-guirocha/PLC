@@ -1105,10 +1105,14 @@
             .map(n => n.replace(/[^0-9]/g, '').trim())
             .filter(n => n.length > 0);
 
-        // Valida conforme o tipo selecionado
-        if (!document.getElementById('tipo_aposta').value) {
+        // Define tipo automaticamente: se não houver tipo ou estiver em UNIDADE, e aparecerem números de 2+ dígitos, troca para DEZENA
+        const temMaisDeUmDigito = brutos.some(n => n.length >= 2);
+        const tipoAtual = document.getElementById('tipo_aposta').value;
+        if ((!tipoAtual || tipoAtual === 'UNIDADE') && temMaisDeUmDigito) {
             selectTipoAposta('DEZENA', null);
         }
+
+        // Valida conforme o tipo selecionado (default DEZENA)
         const tipoSelecionado = document.getElementById('tipo_aposta').value || 'DEZENA';
         const { validos, invalidos, avisoQuantidade } = validarNumerosPorTipo(tipoSelecionado, brutos);
         numerosArray = validos;
