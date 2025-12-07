@@ -65,6 +65,55 @@
             width: 100% !important;
             max-width: 100% !important;
         }
+        .wizard-content {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: visible !important;
+        }
+        .grid {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: visible !important;
+        }
+        .flex {
+            width: 100% !important;
+            max-width: 100% !important;
+            flex-wrap: wrap !important;
+        }
+        button, .btn, input, select, textarea {
+            max-width: 100% !important;
+        }
+        .wizard-step {
+            flex-shrink: 1 !important;
+        }
+        .wizard-content {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: visible !important;
+            overflow-y: visible !important;
+        }
+        .origem-btn, .tipo-btn, .tipo-aposta-btn, .premio-btn, .tipo-valor-btn {
+            max-width: 100% !important;
+            word-wrap: break-word !important;
+            white-space: normal !important;
+        }
+        .grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-7 {
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)) !important;
+        }
+        @media (max-width: 768px) {
+            .grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-7 {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        .wizard-line {
+            min-width: 20px !important;
+        }
+        .wizard-step {
+            min-width: fit-content !important;
+        }
+        .mb-8 > .flex {
+            min-width: 0 !important;
+        }
         .card {
             background-color: {{ $custom['card_color'] ?? '#1e2319' }};
             border: 1px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};
@@ -268,14 +317,14 @@
         </div>
 
         <!-- Seção: Apostar -->
-        <div id="section-apostar" class="tab-content hidden">
-            <div class="rounded-lg overflow-hidden shadow-lg card p-6">
+        <div id="section-apostar" class="tab-content hidden" style="width: 100%; max-width: 100%; overflow-x: visible;">
+            <div class="rounded-lg overflow-hidden shadow-lg card p-6" style="width: 100%; max-width: 100%; overflow-x: visible;">
                 <h2 class="text-2xl font-bold mb-4 text-white">Fazer Aposta</h2>
                 
                 <!-- Wizard Progress -->
-                <div class="mb-8">
-                    <div class="flex items-center justify-between mb-2">
-                        <div class="flex-1 flex items-center">
+                <div class="mb-8" style="width: 100%; max-width: 100%; overflow-x: auto;">
+                    <div class="flex items-center justify-between mb-2" style="width: 100%; max-width: 100%;">
+                        <div class="flex-1 flex items-center" style="width: 100%; max-width: 100%; flex-wrap: wrap;">
                             <div id="wizard-step-1" class="wizard-step active flex items-center">
                                 <div class="wizard-circle">1</div>
                                 <span class="wizard-label ml-2">Sorteio</span>
