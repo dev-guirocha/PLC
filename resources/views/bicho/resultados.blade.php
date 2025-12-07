@@ -201,9 +201,9 @@
 <div class="min-h-screen" style="background-color: {{ $custom['background_geral'] ?? '#002008' }}; width: 100%; max-width: 100%; overflow-x: hidden;">
     <!-- Header Simples -->
     <header class="w-full py-4 px-4 sm:px-6 lg:px-8" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-bottom: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-        <div class="max-w-7xl mx-auto flex items-center justify-between">
-            <!-- Logo -->
-            <div class="flex items-center">
+        <div class="max-w-7xl mx-auto flex items-center justify-center">
+            <!-- Logo (clicável) -->
+            <a href="{{ url('/') }}" class="flex items-center cursor-pointer hover:opacity-80 transition-opacity">
                 @php
                     $settings = \Helper::getSetting();
                 @endphp
@@ -214,14 +214,6 @@
                 @else
                     <span class="text-xl font-bold text-white">{{ $settings['software_name'] ?? 'Logo' }}</span>
                 @endif
-            </div>
-            
-            <!-- Botão Voltar -->
-            <a href="{{ url('/') }}" class="px-4 py-2 rounded-lg font-medium transition-colors btn-primary flex items-center gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                </svg>
-                Voltar
             </a>
         </div>
     </header>
