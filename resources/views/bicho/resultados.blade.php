@@ -685,6 +685,33 @@
                         
                     </div>
 
+                    <!-- Números da Aposta -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Números da Aposta</h3>
+                        
+                        <label class="block text-sm font-bold mb-2 text-white">
+                            🔢 Digite os números
+                        </label>
+                        <p id="numero-help" class="text-xs mb-3 text-gray-400">
+                            Selecione o tipo de aposta para ver as instruções
+                        </p>
+                        
+                        <textarea
+                            id="numeros-input"
+                            name="numeros"
+                            rows="4"
+                            class="w-full px-4 py-3 rounded-lg border input-field text-white text-base"
+                            placeholder="Digite o número conforme o tipo de aposta&#10;&#10;Você pode adicionar múltiplos números, um por linha ou separados por vírgula."
+                        ></textarea>
+                        
+                        <p id="numero-error" class="text-xs text-red-400 mt-2 hidden"></p>
+                        
+                        <div id="numeros-preview" class="mt-3 p-3 rounded-lg hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 1px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+                            <p class="text-xs text-gray-300 mb-2">Números incluídos:</p>
+                            <div id="numeros-list" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+
                     <!-- Valor da Aposta -->
                     <div>
                         <h3 class="text-xl font-bold mb-4 text-white">Valor da Aposta</h3>
@@ -987,19 +1014,95 @@
         document.getElementById('wizard-step-' + currentStep).classList.add('active');
     }
 
+    // Regras de validação por tipo de aposta
+    const regrasNumerosPorTipo = {
+        'UNIDADE': { digitos: [1] },
+        'DEZENA': { digitos: [2] },
+        'DEZENA ESQ': { digitos: [2] },
+        'DEZENA MEIO': { digitos: [2] },
+        'CENTENA': { digitos: [3] },
+        'CENTENA INV': { digitos: [3] },
+        'CENTENA 3X': { digitos: [3] },
+        'CENTENA ESQ': { digitos: [3] },
+        'CENTENA INV ESQ': { digitos: [3] },
+        'MILHAR': { digitos: [4] },
+        'MILHAR INV': { digitos: [4] },
+        'MILHAR E CT': { digitos: [4] },
+        'DUQUE DEZ': { digitos: [2], quantidade: 2 },
+        'DUQUE DEZ ESQ': { digitos: [2], quantidade: 2 },
+        'DUQUE DEZ MEIO': { digitos: [2], quantidade: 2 },
+        'TERNO DEZ SECO': { digitos: [2], quantidade: 3 },
+        'TERNO DEZ SECO ESQ': { digitos: [2], quantidade: 3 },
+        'TERNO DEZ SECO MEIO': { digitos: [2], quantidade: 3 },
+        'TERNO DEZ': { digitos: [2], quantidade: 3 },
+        'TERNO DEZ ESQ': { digitos: [2], quantidade: 3 },
+        'TERNO DEZ MEIO': { digitos: [2], quantidade: 3 },
+    };
+
+    function validarNumerosPorTipo(tipo, numeros) {
+        const regra = regrasNumerosPorTipo[tipo] || null;
+        if (!regra) {
+            return { validos: numeros, invalidos: [], avisoQuantidade: '' };
+        }
+
+        const invalidos = [];
+        const validos = numeros.filter((n) => {
+            if (regra.digitos && !regra.digitos.includes(n.length)) {
+                invalidos.push(n);
+                return false;
+            }
+            return true;
+        });
+
+        let avisoQuantidade = '';
+        if (regra.quantidade && validos.length !== regra.quantidade) {
+            avisoQuantidade = `Este tipo exige ${regra.quantidade} número(s) de ${regra.digitos[0]} dígitos.`;
+        }
+
+        return { validos, invalidos, avisoQuantidade };
+    }
+
     function processarNumeros() {
-        const input = document.getElementById('numeros-input').value.trim();
+        const numeroError = document.getElementById('numero-error');
+        const inputEl = document.getElementById('numeros-input');
+        if (!inputEl) return;
+
+        const input = inputEl.value.trim();
+        if (numeroError) {
+            numeroError.classList.add('hidden');
+            numeroError.textContent = '';
+        }
+
         if (!input) {
             numerosArray = [];
             document.getElementById('numeros-preview').classList.add('hidden');
+            atualizarValorResumo();
+            atualizarResumo();
             return;
         }
 
         // Processa números separados por vírgula ou quebra de linha
-        numerosArray = input
+        const brutos = input
             .split(/[,\n]/)
             .map(n => n.replace(/[^0-9]/g, '').trim())
             .filter(n => n.length > 0);
+
+        // Valida conforme o tipo selecionado
+        const tipoSelecionado = document.getElementById('tipo_aposta').value;
+        const { validos, invalidos, avisoQuantidade } = validarNumerosPorTipo(tipoSelecionado, brutos);
+        numerosArray = validos;
+
+        if (numeroError && (invalidos.length > 0 || avisoQuantidade)) {
+            const mensagens = [];
+            if (invalidos.length > 0) {
+                mensagens.push(`Ignoramos ${invalidos.length} número(s) inválido(s): ${invalidos.join(', ')}.`);
+            }
+            if (avisoQuantidade) {
+                mensagens.push(avisoQuantidade);
+            }
+            numeroError.textContent = mensagens.join(' ');
+            numeroError.classList.remove('hidden');
+        }
 
         // Mostra preview
         const previewDiv = document.getElementById('numeros-preview');
@@ -1013,6 +1116,9 @@
         } else {
             previewDiv.classList.add('hidden');
         }
+
+        atualizarValorResumo();
+        atualizarResumo();
     }
 
     function selectTipoValor(tipo, element) {
