@@ -80,6 +80,28 @@
             max-width: 100% !important;
             flex-wrap: wrap !important;
         }
+        /* Wizard container - força horizontal */
+        .wizard-progress-container,
+        .wizard-progress-container > .flex,
+        .wizard-progress-container > div > .flex {
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        .wizard-progress-container .wizard-step {
+            display: inline-flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            flex-shrink: 0 !important;
+            flex-grow: 0 !important;
+        }
+        .wizard-progress-container .wizard-line {
+            display: inline-block !important;
+            flex-shrink: 0 !important;
+            flex-grow: 0 !important;
+        }
         button, .btn, input, select, textarea {
             max-width: 100% !important;
         }
@@ -350,9 +372,9 @@
                 <h2 class="text-2xl font-bold mb-4 text-white">Fazer Aposta</h2>
                 
                 <!-- Wizard Progress -->
-                <div class="mb-8" style="width: 100%; max-width: 100%; overflow-x: auto;">
-                    <div class="flex items-center justify-center mb-2" style="width: 100%; max-width: 100%;">
-                        <div class="flex flex-row items-center justify-center" style="width: 100%; max-width: 100%; flex-wrap: nowrap; gap: 0.5rem;">
+                <div class="mb-8 wizard-progress-container" style="width: 100%; max-width: 100%; overflow-x: auto;">
+                    <div class="flex items-center justify-center mb-2" style="width: 100%; max-width: 100%; flex-direction: row !important; flex-wrap: nowrap !important;">
+                        <div class="flex flex-row items-center justify-center" style="width: 100%; max-width: 100%; flex-wrap: nowrap !important; flex-direction: row !important; gap: 0.5rem;">
                             <div id="wizard-step-1" class="wizard-step active flex items-center flex-row">
                                 <div class="wizard-circle">1</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Sorteio</span>
@@ -1274,9 +1296,12 @@
     }
     
     /* Wizard Styles */
-    .wizard-step {
-        flex: 0 0 auto;
-    }
+        .wizard-step {
+            flex: 0 0 auto !important;
+            display: inline-flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+        }
     .wizard-circle {
         width: 40px;
         height: 40px;
@@ -1309,13 +1334,15 @@
         color: #ffffff !important;
     }
         .wizard-line {
-            flex: 1;
-            min-width: 20px;
-            max-width: 50px;
+            flex: 0 0 auto !important;
+            min-width: 20px !important;
+            max-width: 50px !important;
+            width: 30px !important;
             height: 2px;
             background-color: {{ $custom['card_color'] ?? '#1e2319' }};
             margin: 0 10px;
             position: relative;
+            display: inline-block !important;
         }
         @media (max-width: 768px) {
             .wizard-line {
