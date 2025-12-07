@@ -49,17 +49,34 @@ class Category extends Model
             return null;
         }
         
-        // Se já é uma URL completa, retorna como está
+        $baseUrl = rtrim(config('app.url'), '/');
+        
+        // Se já é uma URL completa, verifica se precisa substituir o domínio
         if (preg_match('/^https?:\/\//', $value)) {
+            // Extrai o caminho da URL
+            $parsedUrl = parse_url($value);
+            $path = isset($parsedUrl['path']) ? $parsedUrl['path'] : '';
+            $query = isset($parsedUrl['query']) ? '?' . $parsedUrl['query'] : '';
+            $fragment = isset($parsedUrl['fragment']) ? '#' . $parsedUrl['fragment'] : '';
+            
+            // Se o domínio não é o atual, substitui pelo domínio do .env
+            $currentHost = parse_url($baseUrl, PHP_URL_HOST);
+            $urlHost = isset($parsedUrl['host']) ? $parsedUrl['host'] : '';
+            
+            if ($urlHost !== $currentHost) {
+                // Substitui o domínio antigo pelo domínio do .env
+                return $baseUrl . $path . $query . $fragment;
+            }
+            
             return $value;
         }
         
         // Se começa com /, adiciona o domínio base
         if (strpos($value, '/') === 0) {
-            return rtrim(config('app.url'), '/') . $value;
+            return $baseUrl . $value;
         }
         
         // Caso contrário, adiciona o domínio base com /
-        return rtrim(config('app.url'), '/') . '/' . ltrim($value, '/');
+        return $baseUrl . '/' . ltrim($value, '/');
     }
 }
