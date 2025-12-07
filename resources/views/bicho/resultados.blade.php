@@ -905,8 +905,16 @@
             btn.style.backgroundColor = '{{ $custom["card_color"] ?? "#1e2319" }}';
             btn.style.color = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
         });
-        element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
-        element.style.color = '#000';
+        if (element) {
+            element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+            element.style.color = '#000';
+        } else {
+            const btn = document.querySelector('.tipo-aposta-btn[data-tipo-aposta="' + tipo + '"]');
+            if (btn) {
+                btn.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
+                btn.style.color = '#000';
+            }
+        }
         
         // Atualiza o placeholder e ajuda do campo número (no passo 4)
         const numeroInput = document.getElementById('numeros-input');
@@ -1098,6 +1106,9 @@
             .filter(n => n.length > 0);
 
         // Valida conforme o tipo selecionado
+        if (!document.getElementById('tipo_aposta').value) {
+            selectTipoAposta('DEZENA', null);
+        }
         const tipoSelecionado = document.getElementById('tipo_aposta').value || 'DEZENA';
         const { validos, invalidos, avisoQuantidade } = validarNumerosPorTipo(tipoSelecionado, brutos);
         numerosArray = validos;
@@ -1196,6 +1207,13 @@
 
     document.getElementById('valor').addEventListener('input', function() {
         atualizarValorResumo();
+    });
+
+    // Default: se nenhum tipo selecionado, assume DEZENA (01-99) e aplica visual/hints
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!document.getElementById('tipo_aposta').value) {
+            selectTipoAposta('DEZENA', null);
+        }
     });
 
     // Formulário de aposta
