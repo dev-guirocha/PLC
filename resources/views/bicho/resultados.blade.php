@@ -383,32 +383,27 @@
                 <!-- Wizard Progress -->
                 <div class="mb-8 wizard-progress-container" style="width: 100%; max-width: 100%; overflow: hidden;">
                     <div class="flex items-center justify-center mb-2" style="width: 100%; max-width: 100%; flex-direction: row !important; flex-wrap: nowrap !important; overflow: hidden;">
-                        <div class="flex flex-row items-center justify-center" style="width: auto; max-width: 100%; flex-wrap: nowrap !important; flex-direction: row !important; gap: 0.5rem; margin: 0 auto;">
+                        <div class="flex flex-row items-center justify-center" style="width: auto; max-width: 100%; flex-wrap: nowrap !important; flex-direction: row !important; gap: 1rem; margin: 0 auto;">
                             <div id="wizard-step-1" class="wizard-step active flex items-center flex-row">
                                 <div class="wizard-circle">1</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Sorteio</span>
                             </div>
-                            <div class="wizard-line"></div>
                             <div id="wizard-step-2" class="wizard-step flex items-center flex-row">
                                 <div class="wizard-circle">2</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Tipo</span>
                             </div>
-                            <div class="wizard-line"></div>
                             <div id="wizard-step-3" class="wizard-step flex items-center flex-row">
                                 <div class="wizard-circle">3</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Prêmio</span>
                             </div>
-                            <div class="wizard-line"></div>
                             <div id="wizard-step-4" class="wizard-step flex items-center flex-row">
                                 <div class="wizard-circle">4</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Números</span>
                             </div>
-                            <div class="wizard-line"></div>
                             <div id="wizard-step-5" class="wizard-step flex items-center flex-row">
                                 <div class="wizard-circle">5</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Valor</span>
                             </div>
-                            <div class="wizard-line"></div>
                             <div id="wizard-step-6" class="wizard-step flex items-center flex-row">
                                 <div class="wizard-circle">6</div>
                                 <span class="wizard-label ml-2" style="color: #ffffff !important;">Confirmar</span>
