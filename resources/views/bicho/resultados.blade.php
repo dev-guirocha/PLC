@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Resultados do Jogo do Bicho - {{ env('APP_NAME') }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -12,16 +12,58 @@
             box-sizing: border-box;
         }
         html, body {
-            width: 100%;
-            max-width: 100%;
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden !important;
         }
         body {
             background-color: {{ $custom['background_geral'] ?? '#002008' }};
             color: {{ $custom['text_color'] ?? '#ffffff' }};
             font-family: {{ $custom['font_family_default'] ?? "'Roboto Condensed', sans-serif" }};
+        }
+        .min-h-screen {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: hidden !important;
+        }
+        .max-w-7xl {
+            max-width: 100% !important;
+            width: 100% !important;
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        .tab-content {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: visible !important;
+        }
+        .card {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: visible !important;
+        }
+        table {
+            width: 100% !important;
+            max-width: 100% !important;
+            table-layout: auto;
+        }
+        .overflow-x-auto {
+            overflow-x: visible !important;
+        }
+        #section-resultados, #section-apostar {
+            width: 100% !important;
+            max-width: 100% !important;
+            overflow-x: visible !important;
+        }
+        .grid {
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+        .space-y-6 > * {
+            width: 100% !important;
+            max-width: 100% !important;
         }
         .card {
             background-color: {{ $custom['card_color'] ?? '#1e2319' }};
@@ -48,8 +90,8 @@
     </style>
 </head>
 <body>
-<div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style="background-color: {{ $custom['background_geral'] ?? '#002008' }};">
-    <div class="max-w-7xl mx-auto">
+<div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style="background-color: {{ $custom['background_geral'] ?? '#002008' }}; width: 100%; max-width: 100%; overflow-x: hidden;">
+    <div class="max-w-7xl mx-auto" style="width: 100%; max-width: 100%;">
         <!-- Cabeçalho -->
         <div class="mb-8">
             <h1 class="text-3xl font-bold mb-2 text-title">
