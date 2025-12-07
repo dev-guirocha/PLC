@@ -84,7 +84,8 @@
             max-width: 100% !important;
         }
         .wizard-step {
-            flex-shrink: 1 !important;
+            flex-shrink: 0 !important;
+            flex-grow: 0 !important;
         }
         .wizard-content {
             width: 100% !important;
@@ -92,15 +93,35 @@
             overflow-x: visible !important;
             overflow-y: visible !important;
         }
+        .wizard-step.active {
+            z-index: 10;
+        }
         .origem-btn, .tipo-btn, .tipo-aposta-btn, .premio-btn, .tipo-valor-btn {
             max-width: 100% !important;
             word-wrap: break-word !important;
             white-space: normal !important;
         }
-        .grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-7 {
-            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)) !important;
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr) !important;
+        }
+        .grid-cols-4 {
+            grid-template-columns: repeat(4, 1fr) !important;
+        }
+        .grid-cols-5 {
+            grid-template-columns: repeat(5, 1fr) !important;
+        }
+        .grid-cols-7 {
+            grid-template-columns: repeat(7, 1fr) !important;
         }
         @media (max-width: 768px) {
+            .grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-7 {
+                grid-template-columns: repeat(2, 1fr) !important;
+            }
+        }
+        @media (max-width: 640px) {
             .grid-cols-2, .grid-cols-3, .grid-cols-4, .grid-cols-5, .grid-cols-7 {
                 grid-template-columns: 1fr !important;
             }
@@ -323,8 +344,8 @@
                 
                 <!-- Wizard Progress -->
                 <div class="mb-8" style="width: 100%; max-width: 100%; overflow-x: auto;">
-                    <div class="flex items-center justify-between mb-2" style="width: 100%; max-width: 100%;">
-                        <div class="flex-1 flex items-center" style="width: 100%; max-width: 100%; flex-wrap: wrap;">
+                    <div class="flex items-center justify-center mb-2" style="width: 100%; max-width: 100%;">
+                        <div class="flex items-center justify-center" style="width: 100%; max-width: 100%; flex-wrap: wrap; gap: 0.5rem;">
                             <div id="wizard-step-1" class="wizard-step active flex items-center">
                                 <div class="wizard-circle">1</div>
                                 <span class="wizard-label ml-2">Sorteio</span>
@@ -367,7 +388,7 @@
                         <p class="text-sm mb-6 text-gray-400">
                             Escolha de onde é a aposta. Esta informação aparece no comprovante.
                         </p>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" style="width: 100%;">
                             @php
                                 $origens = [
                                     'Rio/Federal',
@@ -400,7 +421,7 @@
                             <label class="block text-lg font-bold mb-4 text-white">
                                 🎯 Tipo de Sorteio
                             </label>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" style="width: 100%;">
                             <button type="button" onclick="selectTipo('PPT', this)" class="tipo-btn px-4 py-4 rounded-lg font-bold text-base transition-all border-2 shadow-md" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 PPT
                             </button>
@@ -1278,13 +1299,22 @@
         opacity: 1;
         font-weight: bold;
     }
-    .wizard-line {
-        flex: 1;
-        height: 2px;
-        background-color: {{ $custom['card_color'] ?? '#1e2319' }};
-        margin: 0 10px;
-        position: relative;
-    }
+        .wizard-line {
+            flex: 1;
+            min-width: 20px;
+            max-width: 50px;
+            height: 2px;
+            background-color: {{ $custom['card_color'] ?? '#1e2319' }};
+            margin: 0 10px;
+            position: relative;
+        }
+        @media (max-width: 768px) {
+            .wizard-line {
+                min-width: 10px;
+                max-width: 20px;
+                margin: 0 5px;
+            }
+        }
     .wizard-content {
         animation: fadeIn 0.3s ease-in;
     }
