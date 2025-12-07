@@ -379,34 +379,6 @@
         <div id="section-apostar" class="tab-content hidden" style="width: 100%; max-width: 100%; overflow-x: visible;">
             <div class="rounded-lg overflow-hidden shadow-lg card p-6" style="width: 100%; max-width: 100%; overflow-x: visible;">
                 <h2 class="text-2xl font-bold mb-4 text-white">Fazer Aposta</h2>
-                
-                <!-- Wizard Progress -->
-                <div class="mb-8 wizard-progress-container" style="width: 100%; max-width: 100%; overflow: hidden;">
-                    <div class="flex items-center justify-center mb-2" style="width: 100%; max-width: 100%; flex-direction: row !important; flex-wrap: nowrap !important; overflow: hidden;">
-                        <div class="flex flex-row items-center justify-center" style="width: auto; max-width: 100%; flex-wrap: nowrap !important; flex-direction: row !important; gap: 1rem; margin: 0 auto;">
-                            <div id="wizard-step-1" class="wizard-step active flex items-center flex-row">
-                                <div class="wizard-circle">1</div>
-                                <span class="wizard-label ml-2" style="color: #ffffff !important;">Sorteio</span>
-                            </div>
-                            <div id="wizard-step-2" class="wizard-step flex items-center flex-row">
-                                <div class="wizard-circle">2</div>
-                                <span class="wizard-label ml-2" style="color: #ffffff !important;">Tipo</span>
-                            </div>
-                            <div id="wizard-step-3" class="wizard-step flex items-center flex-row">
-                                <div class="wizard-circle">3</div>
-                                <span class="wizard-label ml-2" style="color: #ffffff !important;">Prêmio</span>
-                            </div>
-                            <div id="wizard-step-4" class="wizard-step flex items-center flex-row">
-                                <div class="wizard-circle">4</div>
-                                <span class="wizard-label ml-2" style="color: #ffffff !important;">Valor</span>
-                            </div>
-                            <div id="wizard-step-5" class="wizard-step flex items-center flex-row">
-                                <div class="wizard-circle">5</div>
-                                <span class="wizard-label ml-2" style="color: #ffffff !important;">Confirmar</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
                 <form id="aposta-form" class="space-y-6">
                     @csrf
@@ -439,9 +411,9 @@
                         <input type="hidden" id="origem" name="origem" required>
                     </div>
                     
-                    <!-- PASSO 1: Tipo de Sorteio (horário automático) -->
-                    <div id="step-1" class="wizard-content">
-                        <h3 class="text-xl font-bold mb-4 text-white">Passo 1: Tipo de Sorteio</h3>
+                    <!-- Tipo de Sorteio -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Tipo de Sorteio</h3>
                         <p class="text-sm mb-6 text-gray-400">
                             ⏰ O horário será definido automaticamente conforme o tipo de sorteio selecionado
                         </p>
@@ -484,15 +456,10 @@
                             </div>
                         </div>
                         
-                        <div class="flex justify-end mt-6">
-                            <button type="button" onclick="nextStep(2)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
-                                Próximo →
-                            </button>
-                        </div>
                     </div>
 
                     <!-- PASSO 2: Tipo de Aposta -->
-                    <div id="step-2" class="wizard-content hidden">
+                    <div>
                         <h3 class="text-xl font-bold mb-4 text-white">Passo 2: Tipo de Aposta</h3>
                         
                         <div>
@@ -601,19 +568,11 @@
                             <input type="hidden" id="tipo_aposta" name="tipo_aposta" required>
                         </div>
                         
-                        <div class="flex justify-between mt-6">
-                            <button type="button" onclick="prevStep(1)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                ← Voltar
-                            </button>
-                            <button type="button" onclick="nextStep(3)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
-                                Próximo →
-                            </button>
-                        </div>
                     </div>
 
-                    <!-- PASSO 3: Prêmio/Posição -->
-                    <div id="step-3" class="wizard-content hidden">
-                        <h3 class="text-xl font-bold mb-4 text-white">Passo 3: Prêmio/Posição</h3>
+                    <!-- Prêmio/Posição -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Prêmio/Posição</h3>
                         
                         <div>
                             <label class="block text-lg font-bold mb-4 text-white">
@@ -704,19 +663,11 @@
                             <input type="hidden" id="premio" name="premio" required>
                         </div>
                         
-                        <div class="flex justify-between mt-6">
-                            <button type="button" onclick="prevStep(2)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                ← Voltar
-                            </button>
-                            <button type="button" onclick="nextStep(4)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
-                                Próximo →
-                            </button>
-                        </div>
                     </div>
 
-                    <!-- PASSO 4: Valor e Tipo de Valor -->
-                    <div id="step-4" class="wizard-content hidden">
-                        <h3 class="text-xl font-bold mb-4 text-white">Passo 4: Valor da Aposta</h3>
+                    <!-- Valor da Aposta -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Valor da Aposta</h3>
                         
                         <div class="mb-6">
                             <label class="block text-sm font-bold mb-3 text-white">
@@ -758,15 +709,11 @@
                             <button type="button" onclick="prevStep(3)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                 ← Voltar
                             </button>
-                            <button type="button" onclick="nextStep(5)" class="px-6 py-3 rounded-lg font-medium transition-colors btn-primary">
-                                Próximo →
-                            </button>
-                        </div>
                     </div>
 
-                    <!-- PASSO 5: Resumo e Confirmação -->
-                    <div id="step-5" class="wizard-content hidden">
-                        <h3 class="text-xl font-bold mb-4 text-white">Passo 5: Resumo da Aposta</h3>
+                    <!-- Resumo da Aposta -->
+                    <div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Resumo da Aposta</h3>
                         
                         <div class="mb-6 p-6 rounded-lg" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                             <div class="space-y-3">
@@ -805,10 +752,7 @@
                             </div>
                         </div>
                         
-                        <div class="flex justify-between mt-6">
-                            <button type="button" onclick="prevStep(4)" class="px-6 py-3 rounded-lg font-medium transition-colors" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; color: {{ $custom['ci-primary-color'] ?? '#03fc77' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
-                                ← Voltar
-                            </button>
+                        <div class="flex justify-end mt-6">
                             <button 
                                 type="submit"
                                 class="px-8 py-3 rounded-lg font-bold text-lg transition-colors btn-primary"
