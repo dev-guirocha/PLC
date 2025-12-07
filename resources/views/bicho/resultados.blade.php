@@ -1016,42 +1016,52 @@
 
     // Regras de validação por tipo de aposta
     const regrasNumerosPorTipo = {
-        'UNIDADE': { digitos: [1] },
-        'DEZENA': { digitos: [2] },
-        'DEZENA ESQ': { digitos: [2] },
-        'DEZENA MEIO': { digitos: [2] },
-        'CENTENA': { digitos: [3] },
-        'CENTENA INV': { digitos: [3] },
-        'CENTENA 3X': { digitos: [3] },
-        'CENTENA ESQ': { digitos: [3] },
-        'CENTENA INV ESQ': { digitos: [3] },
-        'MILHAR': { digitos: [4] },
-        'MILHAR INV': { digitos: [4] },
-        'MILHAR E CT': { digitos: [4] },
-        'DUQUE DEZ': { digitos: [2], quantidade: 2 },
-        'DUQUE DEZ ESQ': { digitos: [2], quantidade: 2 },
-        'DUQUE DEZ MEIO': { digitos: [2], quantidade: 2 },
-        'TERNO DEZ SECO': { digitos: [2], quantidade: 3 },
-        'TERNO DEZ SECO ESQ': { digitos: [2], quantidade: 3 },
-        'TERNO DEZ SECO MEIO': { digitos: [2], quantidade: 3 },
-        'TERNO DEZ': { digitos: [2], quantidade: 3 },
-        'TERNO DEZ ESQ': { digitos: [2], quantidade: 3 },
-        'TERNO DEZ MEIO': { digitos: [2], quantidade: 3 },
+        'UNIDADE': { digitos: [1], range: { min: 0, max: 9 } },
+        'DEZENA': { digitos: [2], range: { min: 1, max: 99 }, padTo: 2 },
+        'DEZENA ESQ': { digitos: [2], range: { min: 1, max: 99 }, padTo: 2 },
+        'DEZENA MEIO': { digitos: [2], range: { min: 1, max: 99 }, padTo: 2 },
+        'CENTENA': { digitos: [3], range: { min: 0, max: 999 } },
+        'CENTENA INV': { digitos: [3], range: { min: 0, max: 999 } },
+        'CENTENA 3X': { digitos: [3], range: { min: 0, max: 999 } },
+        'CENTENA ESQ': { digitos: [3], range: { min: 0, max: 999 } },
+        'CENTENA INV ESQ': { digitos: [3], range: { min: 0, max: 999 } },
+        'MILHAR': { digitos: [4], range: { min: 0, max: 9999 } },
+        'MILHAR INV': { digitos: [4], range: { min: 0, max: 9999 } },
+        'MILHAR E CT': { digitos: [4], range: { min: 0, max: 9999 } },
+        'DUQUE DEZ': { digitos: [2], quantidade: 2, range: { min: 1, max: 99 }, padTo: 2 },
+        'DUQUE DEZ ESQ': { digitos: [2], quantidade: 2, range: { min: 1, max: 99 }, padTo: 2 },
+        'DUQUE DEZ MEIO': { digitos: [2], quantidade: 2, range: { min: 1, max: 99 }, padTo: 2 },
+        'TERNO DEZ SECO': { digitos: [2], quantidade: 3, range: { min: 1, max: 99 }, padTo: 2 },
+        'TERNO DEZ SECO ESQ': { digitos: [2], quantidade: 3, range: { min: 1, max: 99 }, padTo: 2 },
+        'TERNO DEZ SECO MEIO': { digitos: [2], quantidade: 3, range: { min: 1, max: 99 }, padTo: 2 },
+        'TERNO DEZ': { digitos: [2], quantidade: 3, range: { min: 1, max: 99 }, padTo: 2 },
+        'TERNO DEZ ESQ': { digitos: [2], quantidade: 3, range: { min: 1, max: 99 }, padTo: 2 },
+        'TERNO DEZ MEIO': { digitos: [2], quantidade: 3, range: { min: 1, max: 99 }, padTo: 2 },
     };
 
     function validarNumerosPorTipo(tipo, numeros) {
-        const regra = regrasNumerosPorTipo[tipo] || null;
-        if (!regra) {
-            return { validos: numeros, invalidos: [], avisoQuantidade: '' };
-        }
+        // Regra padrão: se o usuário ainda não escolheu tipo, validamos como dezena (01-99)
+        const regraDefault = { digitos: [2], range: { min: 1, max: 99 }, padTo: 2 };
+        const regra = regrasNumerosPorTipo[tipo] || regraDefault;
 
         const invalidos = [];
-        const validos = numeros.filter((n) => {
-            if (regra.digitos && !regra.digitos.includes(n.length)) {
+        const validos = [];
+
+        numeros.forEach((n) => {
+            // Converte para número inteiro para validar faixa
+            const numeroInt = parseInt(n, 10);
+            const dentroDaFaixa = !isNaN(numeroInt) && (!regra.range || (numeroInt >= regra.range.min && numeroInt <= regra.range.max));
+
+            // Ajusta preenchimento se configurado (ex.: 1 -> 01 para dezena)
+            const padded = regra.padTo ? numeroInt.toString().padStart(regra.padTo, '0') : n;
+
+            const tamanhoOk = regra.digitos ? regra.digitos.includes(padded.length) : true;
+
+            if (dentroDaFaixa && tamanhoOk) {
+                validos.push(padded);
+            } else {
                 invalidos.push(n);
-                return false;
             }
-            return true;
         });
 
         let avisoQuantidade = '';
