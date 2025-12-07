@@ -198,17 +198,45 @@
     </style>
 </head>
 <body>
-<div class="min-h-screen py-8 px-4 sm:px-6 lg:px-8" style="background-color: {{ $custom['background_geral'] ?? '#002008' }}; width: 100%; max-width: 100%; overflow-x: hidden;">
-    <div class="max-w-7xl mx-auto" style="width: 100%; max-width: 100%;">
-        <!-- Cabeçalho -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold mb-2 text-title">
-                Jogo do Bicho
-            </h1>
-            <p class="text-sm text-sub">
-                Acompanhe resultados e faça suas apostas
-            </p>
+<div class="min-h-screen" style="background-color: {{ $custom['background_geral'] ?? '#002008' }}; width: 100%; max-width: 100%; overflow-x: hidden;">
+    <!-- Header Simples -->
+    <header class="w-full py-4 px-4 sm:px-6 lg:px-8" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border-bottom: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center">
+                @php
+                    $settings = \Helper::getSetting();
+                @endphp
+                @if(!empty($settings['software_logo_white']) && is_string($settings['software_logo_white']))
+                    <img src="{{ asset('storage/'. $settings['software_logo_white']) }}" alt="Logo" class="h-10 sm:h-12">
+                @elseif(!empty($settings['software_logo_black']) && is_string($settings['software_logo_black']))
+                    <img src="{{ asset('storage/'. $settings['software_logo_black']) }}" alt="Logo" class="h-10 sm:h-12">
+                @else
+                    <span class="text-xl font-bold text-white">{{ $settings['software_name'] ?? 'Logo' }}</span>
+                @endif
+            </div>
+            
+            <!-- Botão Voltar -->
+            <a href="{{ url('/') }}" class="px-4 py-2 rounded-lg font-medium transition-colors btn-primary flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                </svg>
+                Voltar
+            </a>
         </div>
+    </header>
+
+    <div class="py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto" style="width: 100%; max-width: 100%;">
+            <!-- Cabeçalho -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold mb-2 text-title">
+                    Jogo do Bicho
+                </h1>
+                <p class="text-sm text-sub">
+                    Acompanhe resultados e faça suas apostas
+                </p>
+            </div>
 
         <!-- Tabs de Navegação -->
         <div class="mb-6">
