@@ -693,7 +693,7 @@
                             🔢 Digite os números
                         </label>
                         <p id="numero-help" class="text-xs mb-3 text-gray-400">
-                            Selecione o tipo de aposta para ver as instruções
+                            Selecione o tipo de aposta para ver as instruções. Se digitar 1 a 9, formataremos para 01, 02, etc.; de 10 a 99 entram direto.
                         </p>
                         
                         <textarea
@@ -749,6 +749,7 @@
                             >
                             <div id="valor-resumo" class="mt-3 p-3 rounded-lg hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }};">
                                 <p class="text-sm text-white" id="valor-info"></p>
+                                <p class="text-sm text-green-300 mt-1 hidden" id="ganho-info"></p>
                             </div>
                         </div>
                         
@@ -792,6 +793,10 @@
                                     <span class="text-gray-400">💰 Tipo de Valor:</span>
                                     <span class="text-white font-bold" id="resumo-tipo-valor">-</span>
                                 </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">🏅 Ganho Potencial:</span>
+                                    <span class="text-white font-bold" id="resumo-ganho">-</span>
+                                </div>
                                 <div class="flex justify-between border-t pt-3 mt-3" style="border-color: {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                                     <span class="text-lg font-bold text-white">💵 Valor Total:</span>
                                     <span class="text-lg font-bold text-white" id="resumo-valor-total">R$ 0,00</span>
@@ -821,6 +826,34 @@
                         <li>• Defina o valor da aposta</li>
                         <li>• Confirme sua aposta</li>
                     </ul>
+                </div>
+
+                <!-- Documento Explicativo -->
+                <div class="mt-4 p-4 rounded-lg" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }};">
+                    <h3 class="text-sm font-bold mb-2 text-white">📘 Documento Explicativo (valores ilustrativos)</h3>
+                    <p class="text-xs text-gray-300 mb-2">Resumo rápido de modalidades e multiplicadores usados para simular ganhos.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-gray-300">
+                        <div>
+                            <p class="font-semibold text-white mb-1">Tipos de Aposta</p>
+                            <ul class="space-y-1 list-disc list-inside">
+                                <li>Apostas Simples: Unidade, Dezena, Dezena Esq., Dezena Meio</li>
+                                <li>Centena: normal, invertida, 3x, esquerda</li>
+                                <li>Milhar: normal, invertida, milhar+centena</li>
+                                <li>Duque de Dezena: normal, esquerda, meio</li>
+                                <li>Terno de Dezena: seco, esquerda, meio, geral</li>
+                                <li>Prêmio/Posição: 1º ao 7º + frações (1/2, 1/3...)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-white mb-1">Tabela de Multiplicadores</p>
+                            <ul class="space-y-1 list-disc list-inside">
+                                <li>Unidade: x8 | Dezena: x80 | Centena: x800 | Milhar: x8000</li>
+                                <li>Duque Dez: x300 | Terno Dez Seco: x10.000 | Terno Dez: x5.000</li>
+                                <li>Exemplo: R$50 em Dezena (x80) ⇒ R$4.000 por acerto</li>
+                                <li>Frações (ex.: 1/2) pagam percentuais do prêmio da modalidade.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -959,6 +992,10 @@
                 numeroHelp.textContent = 'Selecione o tipo de aposta para ver as instruções';
             }
         }
+
+        atualizarValorResumo();
+        atualizarGanhoPotencial();
+        atualizarResumo();
     }
 
     // Seleção de prêmio
@@ -970,6 +1007,8 @@
         });
         element.style.backgroundColor = '{{ $custom["ci-primary-color"] ?? "#03fc77" }}';
         element.style.color = '#000';
+
+        atualizarResumo();
     }
 
     // ========== WIZARD FUNCTIONS ==========
@@ -1046,6 +1085,30 @@
         'TERNO DEZ ESQ': { digitos: [2], quantidade: 3, range: { min: 1, max: 99 }, padTo: 2 },
         'TERNO DEZ MEIO': { digitos: [2], quantidade: 3, range: { min: 1, max: 99 }, padTo: 2 },
     };
+
+    // Tabela de multiplicadores (valores ilustrativos/atualizados)
+    const multiplicadores = {
+        'UNIDADE': 8,
+        'GRUPO': 20,
+        'DEZENA': 80,
+        'CENTENA': 800,
+        'MILHAR': 8000,
+        'DUQUE GP': 180,
+        'TERNO GP': 1500,
+        'QUADRA GP': 1000,
+        'QUINA GP 8/5': 600,
+        'SENA GP 10/6': 600,
+        'DUQUE DEZ': 300,
+        'TERNO DEZ SECO': 10000,
+        'TERNO DEZ': 5000,
+        'PALPITAO': 800,
+        'PASSE VAI': 110,
+        'PASSE VAI VEM': 55,
+    };
+
+    function getMultiplicador(tipoAposta) {
+        return multiplicadores[tipoAposta] ?? null;
+    }
 
     function validarNumerosPorTipo(tipo, numeros) {
         // Regra padrão: se o usuário ainda não escolheu tipo, validamos como dezena (01-99)
@@ -1144,6 +1207,7 @@
 
         atualizarValorResumo();
         atualizarResumo();
+        atualizarGanhoPotencial();
     }
 
     function selectTipoValor(tipo, element) {
@@ -1156,6 +1220,40 @@
         element.style.color = '#000';
         
         atualizarValorResumo();
+        atualizarGanhoPotencial();
+    }
+
+    function atualizarGanhoPotencial() {
+        const ganhoInfo = document.getElementById('ganho-info');
+        if (!ganhoInfo) return;
+
+        const tipoAposta = document.getElementById('tipo_aposta').value || 'DEZENA';
+        const mult = getMultiplicador(tipoAposta);
+        const valor = parseFloat(document.getElementById('valor').value) || 0;
+        const tipoValor = document.getElementById('tipo_valor').value;
+        const qtd = numerosArray.length || 0;
+        const resumoGanho = document.getElementById('resumo-ganho');
+
+        if (!mult || valor <= 0 || qtd === 0) {
+            ganhoInfo.classList.add('hidden');
+            ganhoInfo.textContent = '';
+            if (resumoGanho) resumoGanho.textContent = '-';
+            return;
+        }
+
+        const valorPorNumero = tipoValor === 'por_numero' ? valor : (valor / qtd);
+        const ganhoPorNumero = valorPorNumero * mult;
+
+        ganhoInfo.textContent = `Ganho potencial por acerto (${tipoAposta}): R$ ${ganhoPorNumeroFixado(ganhoPorNumero)} (mult x${mult}).`;
+        ganhoInfo.classList.remove('hidden');
+
+        if (resumoGanho) {
+            resumoGanho.textContent = `R$ ${ganhoPorNumeroFixado(ganhoPorNumero)}`;
+        }
+    }
+
+    function ganhoPorNumeroFixado(valor) {
+        return valor.toFixed(2);
     }
 
     function atualizarValorResumo() {
@@ -1177,6 +1275,8 @@
         } else {
             resumoDiv.classList.add('hidden');
         }
+
+        atualizarGanhoPotencial();
     }
 
     function atualizarResumo() {
