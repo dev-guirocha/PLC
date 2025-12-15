@@ -43,8 +43,33 @@ log "🚀 Iniciando processo de build e deploy..."
 # 1. Atualizar código do Git
 # ============================================
 log "📥 Atualizando código do repositório Git..."
-git fetch origin
-git pull origin main || warning "Não foi possível fazer pull. Continuando..."
+
+# Corrigir problemas de commit-graph corrompido
+if [ -f ".git/objects/info/commit-graph" ] || [ -d ".git/objects/info/commit-graphs" ]; then
+    log "🔧 Corrigindo commit-graph corrompido..."
+    rm -f .git/objects/info/commit-graph 2>/dev/null
+    rm -rf .git/objects/info/commit-graphs 2>/dev/null
+    git commit-graph write --reachable 2>/dev/null || true
+fi
+
+# Tentar fazer fetch
+if git fetch origin 2>&1; then
+    log "✓ Fetch realizado com sucesso"
+else
+    warning "Erro ao fazer fetch. Tentando limpar referências..."
+    # Limpar referências problemáticas
+    rm -f .git/refs/remotes/origin/main 2>/dev/null
+    git fetch origin 2>&1 || warning "Não foi possível fazer fetch. Continuando..."
+fi
+
+# Tentar fazer pull
+if git pull origin main 2>&1; then
+    log "✓ Pull realizado com sucesso"
+elif git pull origin main --allow-unrelated-histories 2>&1; then
+    log "✓ Pull realizado com --allow-unrelated-histories"
+else
+    warning "Não foi possível fazer pull. Continuando..."
+fi
 
 # ============================================
 # 2. Instalar/Atualizar dependências do Composer
