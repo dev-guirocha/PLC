@@ -109,6 +109,23 @@ document.addEventListener('DOMContentLoaded', () => {
             const res = (item.resultado_status || 'pendente').toLowerCase();
             const resLabel = res === 'win' ? 'Ganhou' : (res === 'lose' ? 'Perdeu' : 'Pendente');
             const valorGanho = Number(item.valor_ganho || 0).toFixed(2);
+            
+            // Formata a data: de "2025-12-07T00:03:44.000000Z" para "07/12/2025 - 00:03"
+            let dataFormatada = '';
+            if (item.created_at) {
+                try {
+                    const data = new Date(item.created_at);
+                    const dia = String(data.getDate()).padStart(2, '0');
+                    const mes = String(data.getMonth() + 1).padStart(2, '0');
+                    const ano = data.getFullYear();
+                    const hora = String(data.getHours()).padStart(2, '0');
+                    const minutos = String(data.getMinutes()).padStart(2, '0');
+                    dataFormatada = `${dia}/${mes}/${ano} - ${hora}:${minutos}`;
+                } catch (e) {
+                    dataFormatada = item.created_at;
+                }
+            }
+            
             return `
                 <div class="comp-card">
                     <div class="flex justify-between items-start mb-2">
@@ -124,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <p class="text-sm text-gray-300">Números: <span class="text-white font-semibold">${numeros}</span></p>
                     <p class="text-sm text-gray-300">Valor total: <span class="text-white font-semibold">R$ ${Number(item.valor_total).toFixed(2)}</span></p>
                     <p class="text-sm text-gray-300">Resultado: <span class="text-white font-semibold">${resLabel}</span> ${res === 'win' ? `(R$ ${valorGanho})` : ''}</p>
-                    <p class="text-xs text-gray-400 mt-2">${item.created_at ?? ''}</p>
+                    <p class="text-xs text-gray-400 mt-2">${dataFormatada}</p>
                 </div>
             `;
         }).join('');
