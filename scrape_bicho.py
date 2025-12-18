@@ -38,10 +38,12 @@ def extrair_resultados():
         
         # Padrão para encontrar títulos de horários no h3
         # Exemplo: "Resultado do Jogo do Bicho de Hoje das 09h00 – PPT"
-        pattern_horario = re.compile(r'Resultado do Jogo do Bicho.*?das\s+(\d{2})h00.*?[–-]\s*(\w+)', re.IGNORECASE)
+        # Aceita variações de espaços e diferentes tipos de traços
+        pattern_horario = re.compile(r'Resultado do Jogo do Bicho.*?das\s+(\d{1,2})h00\s*[–-]\s*(\w+)', re.IGNORECASE)
         
         # Padrão para encontrar resultados: "1º ► 6102-01 — AVESTRUZ"
-        padrao_resultado = re.compile(r'(\d+)º\s*[►➤]\s*([\d-]+)\s*[—–-]\s*([A-ZÁÉÍÓÚÇÃÕÊÔ\s]+)', re.IGNORECASE)
+        # Aceita variações: ►, ➤, ou outros símbolos, e diferentes tipos de traços
+        padrao_resultado = re.compile(r'(\d+)º\s*[►➤→]\s*([\d-]+)\s*[—–-]\s*([A-ZÁÉÍÓÚÇÃÕÊÔ\s]+)', re.IGNORECASE)
         
         # Encontrar todos os h3 que contêm o título do horário
         for h3 in soup.find_all('h3'):
@@ -55,6 +57,7 @@ def extrair_resultados():
                 tipo_sorteio = match_horario.group(2)
                 
                 print(f"\n📅 Encontrado: {hora}h00 - {tipo_sorteio}")
+                print(f"   🔍 Texto do H3: {texto_h3}")
                 
                 # Procurar a tag <p> logo após este h3
                 resultados_horario = []
@@ -71,7 +74,13 @@ def extrair_resultados():
                         elemento_atual = elemento_atual.find_next_sibling()
                 
                 if proximo_p:
-                    texto_p = proximo_p.get_text(strip=True)
+                    # Pega o texto, substituindo <br> por quebra de linha e depois remove espaços extras
+                    texto_p = proximo_p.get_text(separator='\n', strip=True)
+                    # Remove espaços em branco extras e normaliza
+                    texto_p = re.sub(r'\s+', ' ', texto_p)
+                    
+                    # Debug: mostra o texto extraído
+                    print(f"   🔍 Texto extraído do <p>: {texto_p[:100]}...")
                     
                     # Verificar se há mensagem de "não há extrações"
                     if 'não há extrações' in texto_p.lower() or 'não há extrações de hoje' in texto_p.lower():
@@ -84,12 +93,23 @@ def extrair_resultados():
                         continue
                     
                     # Procurar todos os resultados neste parágrafo
+                    # Tenta primeiro com o padrão normal
                     matches = padrao_resultado.findall(texto_p)
+                    
+                    # Se não encontrou, tenta buscar linha por linha (caso tenha <br>)
+                    if not matches:
+                        # Divide por linhas e procura em cada uma
+                        linhas = texto_p.split('\n')
+                        for linha in linhas:
+                            linha_matches = padrao_resultado.findall(linha)
+                            matches.extend(linha_matches)
                     
                     for match in matches:
                         lugar = int(match[0])
                         numero = match[1].strip()
                         animal = match[2].strip()
+                        
+                        print(f"      ✅ {lugar}º lugar: {numero} - {animal}")
                         
                         resultados_horario.append({
                             'lugar': lugar,
@@ -97,11 +117,19 @@ def extrair_resultados():
                             'animal': animal
                         })
                     
+                    if not matches:
+                        print(f"   ⚠️  Nenhum resultado encontrado no padrão regex!")
+                        print(f"   🔍 Tentando buscar diretamente no HTML...")
+                        # Tenta buscar diretamente no HTML bruto
+                        html_p = str(proximo_p)
+                        print(f"   📄 HTML do <p>: {html_p[:200]}...")
+                    
                     # Se não encontrou no primeiro <p>, procurar nos próximos <p>
                     if len(resultados_horario) < 7:
                         proximo_p = proximo_p.find_next_sibling('p')
                         while proximo_p and len(resultados_horario) < 7:
-                            texto_p = proximo_p.get_text(strip=True)
+                            texto_p = proximo_p.get_text(separator='\n', strip=True)
+                            texto_p = re.sub(r'\s+', ' ', texto_p)
                             
                             # Verificar se é um novo horário (tem outro h3 antes)
                             h3_anterior = proximo_p.find_previous('h3')
