@@ -277,6 +277,7 @@ class BichoApostaValidatorService
             ->get();
 
         // Filtra apenas apostas cujo horário do sorteio já passou
+        // Mas processa imediatamente se o resultado já existe (mesmo dentro da janela de 30min)
         $agora = \Carbon\Carbon::now();
         $apostas = $apostas->filter(function ($aposta) use ($agora) {
             if (!$aposta->data_sorteio || !$aposta->hora_sorteio) {
@@ -284,8 +285,14 @@ class BichoApostaValidatorService
             }
             
             try {
-                $dataHoraSorteio = \Carbon\Carbon::parse($aposta->data_sorteio . ' ' . $aposta->hora_sorteio);
-                // Só processa se já passou o horário do sorteio
+                // Pega apenas a data (sem hora) para evitar problemas de parse
+                $dataFormatada = $aposta->data_sorteio instanceof \Carbon\Carbon 
+                    ? $aposta->data_sorteio->format('Y-m-d')
+                    : $aposta->data_sorteio;
+                
+                $dataHoraSorteio = \Carbon\Carbon::parse($dataFormatada . ' ' . $aposta->hora_sorteio);
+                // Processa se já passou o horário do sorteio (ou está dentro da janela de 30min)
+                // Se o resultado existe, processa imediatamente
                 return $agora->gte($dataHoraSorteio);
             } catch (\Exception $e) {
                 return false;

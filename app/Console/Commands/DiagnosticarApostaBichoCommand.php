@@ -152,20 +152,29 @@ class DiagnosticarApostaBichoCommand extends Command
             ]
         );
         
+        // Mostra detalhes da validação para debug
+        $this->newLine();
+        $this->info("📊 Detalhes da validação:");
+        $numeroResultado = $this->obterNumeroDoPremio($resultado, (int) preg_replace('/[^0-9]/', '', $aposta->premio));
+        $numeroResultadoLimpo = $this->extrairNumero($numeroResultado);
+        $this->line("   Número do resultado (1º prêmio): {$numeroResultado}");
+        $this->line("   Número limpo: {$numeroResultadoLimpo}");
+        $this->line("   Dezena do resultado: " . substr(str_pad($numeroResultadoLimpo, 2, '0', STR_PAD_LEFT), -2));
+        $this->line("   Números apostados: " . implode(', ', $aposta->numeros ?? []));
+        
         // Se a aposta ainda está pendente, processa
         if ($aposta->resultado_status === 'pendente') {
             $this->newLine();
-            if ($this->confirm('Deseja processar esta aposta agora?', true)) {
-                $aposta->resultado_status = $validacao['ganhou'] ? 'win' : 'lose';
-                $aposta->valor_ganho = $validacao['valor_ganho'];
-                $aposta->save();
-                
-                if ($validacao['ganhou']) {
-                    $validator->creditarGanho($aposta, $validacao['valor_ganho']);
-                    $this->info("✅ Aposta processada e valor creditado!");
-                } else {
-                    $this->info("✅ Aposta processada (não ganhou).");
-                }
+            $this->info("🔄 Processando aposta...");
+            $aposta->resultado_status = $validacao['ganhou'] ? 'win' : 'lose';
+            $aposta->valor_ganho = $validacao['valor_ganho'];
+            $aposta->save();
+            
+            if ($validacao['ganhou']) {
+                $validator->creditarGanho($aposta, $validacao['valor_ganho']);
+                $this->info("✅ Aposta processada e valor creditado!");
+            } else {
+                $this->info("✅ Aposta processada (não ganhou).");
             }
         } else {
             $this->newLine();
@@ -185,5 +194,25 @@ class DiagnosticarApostaBichoCommand extends Command
             return str_pad($hora, 2, '0', STR_PAD_LEFT) . ':00';
         }
         return '00:00';
+    }
+    
+    private function obterNumeroDoPremio(BichoResultado $resultado, int $premio): string
+    {
+        $campoNumero = "resultado_{$premio}_numero";
+        
+        if ($premio >= 1 && $premio <= 7 && isset($resultado->$campoNumero)) {
+            return $resultado->$campoNumero ?? '';
+        }
+
+        return $resultado->resultado_1_numero ?? '';
+    }
+    
+    private function extrairNumero(string $numeroCompleto): string
+    {
+        if (strpos($numeroCompleto, '-') !== false) {
+            return explode('-', $numeroCompleto)[0];
+        }
+        
+        return $numeroCompleto;
     }
 }

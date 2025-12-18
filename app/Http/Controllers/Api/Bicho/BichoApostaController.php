@@ -114,6 +114,26 @@ class BichoApostaController extends Controller
             $dataSorteio = $validated['data_sorteio'] ?? \Carbon\Carbon::today()->format('Y-m-d');
             $horaSorteio = $this->normalizarHoraSorteio($validated['hora_sorteio'] ?? $validated['horario'] ?? null);
 
+            // Valida se o horário do sorteio já passou (impede apostas em sorteios que já aconteceram)
+            if ($horaSorteio) {
+                $agora = \Carbon\Carbon::now();
+                $dataFormatada = $dataSorteio instanceof \Carbon\Carbon 
+                    ? $dataSorteio->format('Y-m-d')
+                    : $dataSorteio;
+                
+                $dataHoraSorteio = \Carbon\Carbon::parse($dataFormatada . ' ' . $horaSorteio);
+                
+                // Se a data do sorteio é hoje e o horário já passou ou está no mesmo minuto, impede a aposta
+                if ($dataFormatada === $agora->format('Y-m-d') && $agora->gte($dataHoraSorteio)) {
+                    $horaFormatada = substr($horaSorteio, 0, 5); // Remove os segundos para exibição
+                    return response()->json([
+                        'error' => 'Não é possível apostar em sorteios que já aconteceram. O horário do sorteio (' . $horaFormatada . ') já passou ou está ocorrendo agora.',
+                        'horario_sorteio' => $horaFormatada,
+                        'horario_atual' => $agora->format('H:i'),
+                    ], 422);
+                }
+            }
+
             $aposta = DB::transaction(function () use ($user, $wallet, $validated, $numeros, $valorTotal, $valorPorNumero, $dataSorteio, $horaSorteio) {
                 $this->debitarSaldo($wallet, $valorTotal);
 
@@ -157,7 +177,7 @@ class BichoApostaController extends Controller
 
     /**
      * Processa automaticamente a aposta se já houver resultado disponível
-     * IMPORTANTE: Só processa se já passou o horário do sorteio
+     * Verifica imediatamente ao criar a aposta e processa se o resultado já existir
      */
     private function processarApostaAutomaticamente(BichoAposta $aposta): void
     {
@@ -166,23 +186,24 @@ class BichoApostaController extends Controller
                 return;
             }
 
-            // Verifica se já passou o horário do sorteio
-            $dataHoraSorteio = \Carbon\Carbon::parse($aposta->data_sorteio . ' ' . $aposta->hora_sorteio);
             $agora = \Carbon\Carbon::now();
             
-            // Se ainda não passou o horário do sorteio, mantém como pendente
-            if ($agora->lt($dataHoraSorteio)) {
-                // Ainda não é hora do sorteio, mantém pendente
-                return;
-            }
-
-            // Busca resultado correspondente
+            // Pega apenas a data (sem hora) para evitar problemas de parse
+            $dataFormatada = $aposta->data_sorteio instanceof \Carbon\Carbon 
+                ? $aposta->data_sorteio->format('Y-m-d')
+                : $aposta->data_sorteio;
+            
+            $dataHoraSorteio = \Carbon\Carbon::parse($dataFormatada . ' ' . $aposta->hora_sorteio);
+            $dataHoraLimite = $dataHoraSorteio->copy()->addMinutes(30); // Até 30 minutos após o sorteio
+            
+            // Busca resultado correspondente (sempre tenta buscar, independente do horário)
             $horaNormalizada = $this->normalizarHoraSorteio($aposta->hora_sorteio);
             $resultado = BichoResultado::whereDate('data_resultado', $aposta->data_sorteio)
                 ->where('hora_resultado', 'like', $horaNormalizada . '%')
                 ->where('tipo_sorteio', $aposta->tipo_sorteio)
                 ->first();
 
+            // Se encontrou resultado, processa imediatamente
             if ($resultado) {
                 // Processa a aposta automaticamente
                 $validator = new BichoApostaValidatorService();
@@ -196,14 +217,40 @@ class BichoApostaController extends Controller
                 if ($validacao['ganhou']) {
                     $validator->creditarGanho($aposta, $validacao['valor_ganho']);
                 }
+                
+                \Log::info('Aposta processada automaticamente ao criar', [
+                    'aposta_id' => $aposta->id,
+                    'comprovante_code' => $aposta->comprovante_code,
+                    'ganhou' => $validacao['ganhou'],
+                    'valor_ganho' => $validacao['valor_ganho'],
+                ]);
+            } else {
+                // Se não encontrou resultado, verifica se já passou o horário do sorteio
+                // Se ainda não passou ou está dentro da janela de 30 minutos, mantém pendente
+                // (será processado quando o resultado for salvo pelo scraper)
+                if ($agora->gte($dataHoraSorteio) && $agora->lte($dataHoraLimite)) {
+                    // Está dentro da janela de 30 minutos após o sorteio
+                    // Mantém pendente, será processado quando o resultado for salvo
+                    \Log::info('Aposta aguardando resultado (dentro da janela de 30min)', [
+                        'aposta_id' => $aposta->id,
+                        'comprovante_code' => $aposta->comprovante_code,
+                        'data_sorteio' => $dataFormatada,
+                        'hora_sorteio' => $aposta->hora_sorteio,
+                    ]);
+                } else if ($agora->lt($dataHoraSorteio)) {
+                    // Ainda não é hora do sorteio
+                    \Log::info('Aposta aguardando horário do sorteio', [
+                        'aposta_id' => $aposta->id,
+                        'comprovante_code' => $aposta->comprovante_code,
+                    ]);
+                }
             }
-            // Se não encontrou resultado mas já passou o horário, mantém como pendente
-            // (será processado quando o resultado for salvo)
         } catch (\Throwable $e) {
             // Log do erro mas não interrompe o fluxo
             \Log::error('Erro ao processar aposta automaticamente', [
                 'aposta_id' => $aposta->id,
                 'erro' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
         }
     }
