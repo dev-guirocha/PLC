@@ -203,27 +203,41 @@ class BichoApostaController extends Controller
                 ->where('tipo_sorteio', $aposta->tipo_sorteio)
                 ->first();
 
-            // Se encontrou resultado, processa imediatamente
+            // Se encontrou resultado, verifica se já passou o horário do sorteio antes de processar
             if ($resultado) {
-                // Processa a aposta automaticamente
-                $validator = new BichoApostaValidatorService();
-                $validacao = $validator->validarAposta($aposta, $resultado);
-                
-                $aposta->resultado_status = $validacao['ganhou'] ? 'win' : 'lose';
-                $aposta->valor_ganho = $validacao['valor_ganho'];
-                $aposta->save();
+                // IMPORTANTE: Só processa se já passou o horário do sorteio
+                if ($agora->gte($dataHoraSorteio)) {
+                    // Processa a aposta automaticamente
+                    $validator = new BichoApostaValidatorService();
+                    $validacao = $validator->validarAposta($aposta, $resultado);
+                    
+                    $aposta->resultado_status = $validacao['ganhou'] ? 'win' : 'lose';
+                    $aposta->valor_ganho = $validacao['valor_ganho'];
+                    $aposta->save();
 
-                // Se ganhou, credita automaticamente
-                if ($validacao['ganhou']) {
-                    $validator->creditarGanho($aposta, $validacao['valor_ganho']);
+                    // Se ganhou, credita automaticamente
+                    if ($validacao['ganhou']) {
+                        $validator->creditarGanho($aposta, $validacao['valor_ganho']);
+                    }
+                    
+                    \Log::info('Aposta processada automaticamente ao criar (após horário do sorteio)', [
+                        'aposta_id' => $aposta->id,
+                        'comprovante_code' => $aposta->comprovante_code,
+                        'ganhou' => $validacao['ganhou'],
+                        'valor_ganho' => $validacao['valor_ganho'],
+                        'data_hora_sorteio' => $dataHoraSorteio->format('Y-m-d H:i:s'),
+                        'agora' => $agora->format('Y-m-d H:i:s'),
+                    ]);
+                } else {
+                    // Resultado existe mas ainda não passou o horário do sorteio
+                    // Mantém pendente até o horário correto
+                    \Log::info('Resultado encontrado mas ainda não passou horário do sorteio - mantendo pendente', [
+                        'aposta_id' => $aposta->id,
+                        'comprovante_code' => $aposta->comprovante_code,
+                        'data_hora_sorteio' => $dataHoraSorteio->format('Y-m-d H:i:s'),
+                        'agora' => $agora->format('Y-m-d H:i:s'),
+                    ]);
                 }
-                
-                \Log::info('Aposta processada automaticamente ao criar', [
-                    'aposta_id' => $aposta->id,
-                    'comprovante_code' => $aposta->comprovante_code,
-                    'ganhou' => $validacao['ganhou'],
-                    'valor_ganho' => $validacao['valor_ganho'],
-                ]);
             } else {
                 // Se não encontrou resultado, verifica se já passou o horário do sorteio
                 // Se ainda não passou ou está dentro da janela de 30 minutos, mantém pendente
