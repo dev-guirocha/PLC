@@ -130,14 +130,33 @@ class ScrapeBichoCommand extends Command
                     $dados["resultado_{$i}_animal"] = $resultadoItem['animal'] ?? '';
                 }
                 
+                $resultadoModel = null;
                 if ($existente) {
                     // Atualiza existente
                     $existente->update($dados);
+                    $resultadoModel = $existente->fresh(); // Recarrega para ter os dados atualizados
                     $atualizados++;
                 } else {
                     // Cria novo
-                    BichoResultado::create($dados);
+                    $resultadoModel = BichoResultado::create($dados);
                     $salvos++;
+                }
+                
+                // Processa apostas pendentes imediatamente após salvar/atualizar o resultado
+                if ($resultadoModel) {
+                    try {
+                        $validator = new BichoApostaValidatorService();
+                        $processamento = $validator->processarApostasParaResultado($resultadoModel);
+                        
+                        if ($processamento['processadas'] > 0) {
+                            $this->info("   ✅ Processadas {$processamento['processadas']} apostas para {$hora}h00 - {$tipoSorteio}");
+                            if ($processamento['ganhadoras'] > 0) {
+                                $this->info("      🎉 {$processamento['ganhadoras']} ganhadoras - Total: R$ " . number_format($processamento['total_ganho'], 2, ',', '.'));
+                            }
+                        }
+                    } catch (\Exception $e) {
+                        $this->warn("   ⚠️  Erro ao processar apostas para este resultado: " . $e->getMessage());
+                    }
                 }
             }
             
@@ -147,39 +166,7 @@ class ScrapeBichoCommand extends Command
             $this->info("   📝 Novos registros: {$salvos}");
             $this->info("   🔄 Registros atualizados: {$atualizados}");
             $this->info("   📅 Data: {$dataResultado}");
-            
-            // Processa apostas pendentes para os resultados salvos/atualizados
-            $this->info("🎲 Processando apostas pendentes...");
-            $validator = new BichoApostaValidatorService();
-            $apostasProcessadas = 0;
-            $apostasGanhadoras = 0;
-            $totalGanho = 0;
-            
-            foreach ($data['resultados'] as $resultado) {
-                $hora = str_pad($resultado['hora'], 2, '0', STR_PAD_LEFT);
-                $tipoSorteio = $resultado['tipo_sorteio'] ?? null;
-                
-                $resultadoModel = BichoResultado::whereDate('data_resultado', $dataResultado)
-                    ->where('hora_resultado', $hora . ':00:00')
-                    ->where('tipo_sorteio', $tipoSorteio)
-                    ->first();
-                
-                if ($resultadoModel) {
-                    $processamento = $validator->processarApostasParaResultado($resultadoModel);
-                    $apostasProcessadas += $processamento['processadas'];
-                    $apostasGanhadoras += $processamento['ganhadoras'];
-                    $totalGanho += $processamento['total_ganho'];
-                }
-            }
-            
-            if ($apostasProcessadas > 0) {
-                $this->info("✅ Apostas processadas!");
-                $this->info("   📊 Total processadas: {$apostasProcessadas}");
-                $this->info("   🎉 Apostas ganhadoras: {$apostasGanhadoras}");
-                $this->info("   💰 Total ganho: R$ " . number_format($totalGanho, 2, ',', '.'));
-            } else {
-                $this->info("   ℹ️  Nenhuma aposta pendente encontrada para os resultados salvos.");
-            }
+            $this->info("   ℹ️  As apostas foram processadas automaticamente ao salvar cada resultado.");
             
             return 0;
             
