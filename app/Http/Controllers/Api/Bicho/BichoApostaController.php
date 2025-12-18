@@ -157,11 +157,22 @@ class BichoApostaController extends Controller
 
     /**
      * Processa automaticamente a aposta se já houver resultado disponível
+     * IMPORTANTE: Só processa se já passou o horário do sorteio
      */
     private function processarApostaAutomaticamente(BichoAposta $aposta): void
     {
         try {
             if (!$aposta->data_sorteio || !$aposta->hora_sorteio || !$aposta->tipo_sorteio) {
+                return;
+            }
+
+            // Verifica se já passou o horário do sorteio
+            $dataHoraSorteio = \Carbon\Carbon::parse($aposta->data_sorteio . ' ' . $aposta->hora_sorteio);
+            $agora = \Carbon\Carbon::now();
+            
+            // Se ainda não passou o horário do sorteio, mantém como pendente
+            if ($agora->lt($dataHoraSorteio)) {
+                // Ainda não é hora do sorteio, mantém pendente
                 return;
             }
 
@@ -186,6 +197,8 @@ class BichoApostaController extends Controller
                     $validator->creditarGanho($aposta, $validacao['valor_ganho']);
                 }
             }
+            // Se não encontrou resultado mas já passou o horário, mantém como pendente
+            // (será processado quando o resultado for salvo)
         } catch (\Throwable $e) {
             // Log do erro mas não interrompe o fluxo
             \Log::error('Erro ao processar aposta automaticamente', [

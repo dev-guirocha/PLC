@@ -45,7 +45,22 @@ class ProcessarApostasBichoCommand extends Command
             $ganhadoras = 0;
             $totalGanho = 0;
             
+            $agora = \Carbon\Carbon::now();
+            
             foreach ($apostas as $aposta) {
+                // Verifica se já passou o horário do sorteio
+                if ($aposta->data_sorteio && $aposta->hora_sorteio) {
+                    try {
+                        $dataHoraSorteio = \Carbon\Carbon::parse($aposta->data_sorteio . ' ' . $aposta->hora_sorteio);
+                        // Se ainda não passou o horário, pula esta aposta
+                        if ($agora->lt($dataHoraSorteio)) {
+                            continue;
+                        }
+                    } catch (\Exception $e) {
+                        continue;
+                    }
+                }
+                
                 // Busca resultado correspondente
                 $resultado = $this->buscarResultadoParaAposta($aposta);
                 

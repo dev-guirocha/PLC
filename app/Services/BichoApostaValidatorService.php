@@ -248,6 +248,7 @@ class BichoApostaValidatorService
 
     /**
      * Processa todas as apostas pendentes para um resultado específico
+     * IMPORTANTE: Só processa apostas cujo horário do sorteio já passou
      */
     public function processarApostasParaResultado(BichoResultado $resultado): array
     {
@@ -274,6 +275,22 @@ class BichoApostaValidatorService
                 }
             })
             ->get();
+
+        // Filtra apenas apostas cujo horário do sorteio já passou
+        $agora = \Carbon\Carbon::now();
+        $apostas = $apostas->filter(function ($aposta) use ($agora) {
+            if (!$aposta->data_sorteio || !$aposta->hora_sorteio) {
+                return false;
+            }
+            
+            try {
+                $dataHoraSorteio = \Carbon\Carbon::parse($aposta->data_sorteio . ' ' . $aposta->hora_sorteio);
+                // Só processa se já passou o horário do sorteio
+                return $agora->gte($dataHoraSorteio);
+            } catch (\Exception $e) {
+                return false;
+            }
+        });
 
         foreach ($apostas as $aposta) {
             $validacao = $this->validarAposta($aposta, $resultado);
