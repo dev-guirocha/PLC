@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\Bicho;
 
 use App\Http\Controllers\Controller;
 use App\Models\BichoAposta;
+use App\Models\BichoResultado;
 use App\Models\User;
+use App\Services\BichoApostaValidatorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +75,8 @@ class BichoApostaController extends Controller
             'tipo_aposta' => ['required', 'string'],
             'premio' => ['required', 'string'],
             'horario' => ['nullable', 'string'],
+            'data_sorteio' => ['nullable', 'date'],
+            'hora_sorteio' => ['nullable', 'string'],
             'numeros' => ['required', 'array', 'min:1'],
             'numeros.*' => ['string', 'max:50', 'regex:/^\d+$/'],
             'tipo_valor' => ['required', 'in:por_numero,total'],
@@ -106,7 +110,11 @@ class BichoApostaController extends Controller
         }
 
         try {
-            $aposta = DB::transaction(function () use ($user, $wallet, $validated, $numeros, $valorTotal, $valorPorNumero) {
+            // Calcula data e hora do sorteio
+            $dataSorteio = $validated['data_sorteio'] ?? \Carbon\Carbon::today()->format('Y-m-d');
+            $horaSorteio = $this->normalizarHoraSorteio($validated['hora_sorteio'] ?? $validated['horario'] ?? null);
+
+            $aposta = DB::transaction(function () use ($user, $wallet, $validated, $numeros, $valorTotal, $valorPorNumero, $dataSorteio, $horaSorteio) {
                 $this->debitarSaldo($wallet, $valorTotal);
 
                 return BichoAposta::create([
@@ -116,6 +124,8 @@ class BichoApostaController extends Controller
                     'tipo_aposta' => $validated['tipo_aposta'],
                     'premio' => $validated['premio'],
                     'horario' => $validated['horario'] ?? null,
+                    'data_sorteio' => $dataSorteio,
+                    'hora_sorteio' => $horaSorteio,
                     'numeros' => $numeros,
                     'tipo_valor' => $validated['tipo_valor'],
                     'valor' => $validated['valor'],
@@ -131,6 +141,9 @@ class BichoApostaController extends Controller
             return response()->json(['error' => 'Erro ao registrar a aposta.'], 500);
         }
 
+        // Processa automaticamente se já houver resultado disponível
+        $this->processarApostaAutomaticamente($aposta);
+
         return response()->json([
             'message' => 'Aposta registrada com sucesso.',
             'comprovante' => $aposta,
@@ -140,6 +153,77 @@ class BichoApostaController extends Controller
     private function gerarComprovante(): string
     {
         return 'BICH-' . Str::upper(Str::random(6));
+    }
+
+    /**
+     * Processa automaticamente a aposta se já houver resultado disponível
+     */
+    private function processarApostaAutomaticamente(BichoAposta $aposta): void
+    {
+        try {
+            if (!$aposta->data_sorteio || !$aposta->hora_sorteio || !$aposta->tipo_sorteio) {
+                return;
+            }
+
+            // Busca resultado correspondente
+            $horaNormalizada = $this->normalizarHoraSorteio($aposta->hora_sorteio);
+            $resultado = BichoResultado::whereDate('data_resultado', $aposta->data_sorteio)
+                ->where('hora_resultado', 'like', $horaNormalizada . '%')
+                ->where('tipo_sorteio', $aposta->tipo_sorteio)
+                ->first();
+
+            if ($resultado) {
+                // Processa a aposta automaticamente
+                $validator = new BichoApostaValidatorService();
+                $validacao = $validator->validarAposta($aposta, $resultado);
+                
+                $aposta->resultado_status = $validacao['ganhou'] ? 'win' : 'lose';
+                $aposta->valor_ganho = $validacao['valor_ganho'];
+                $aposta->save();
+
+                // Se ganhou, credita automaticamente
+                if ($validacao['ganhou']) {
+                    $validator->creditarGanho($aposta, $validacao['valor_ganho']);
+                }
+            }
+        } catch (\Throwable $e) {
+            // Log do erro mas não interrompe o fluxo
+            \Log::error('Erro ao processar aposta automaticamente', [
+                'aposta_id' => $aposta->id,
+                'erro' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Normaliza a hora do sorteio para formato HH:MM:SS
+     */
+    private function normalizarHoraSorteio(?string $hora): ?string
+    {
+        if (empty($hora)) {
+            return null;
+        }
+
+        // Se vier como "14", adiciona ":00:00"
+        if (preg_match('/^\d{1,2}$/', $hora)) {
+            return str_pad($hora, 2, '0', STR_PAD_LEFT) . ':00:00';
+        }
+
+        // Se vier como "14:00", adiciona ":00"
+        if (preg_match('/^\d{1,2}:\d{2}$/', $hora)) {
+            $partes = explode(':', $hora);
+            return str_pad($partes[0], 2, '0', STR_PAD_LEFT) . ':' . str_pad($partes[1], 2, '0', STR_PAD_LEFT) . ':00';
+        }
+
+        // Se já vier completo "14:00:00", retorna como está
+        if (preg_match('/^\d{1,2}:\d{2}:\d{2}$/', $hora)) {
+            $partes = explode(':', $hora);
+            return str_pad($partes[0], 2, '0', STR_PAD_LEFT) . ':' . 
+                   str_pad($partes[1], 2, '0', STR_PAD_LEFT) . ':' . 
+                   str_pad($partes[2], 2, '0', STR_PAD_LEFT);
+        }
+
+        return null;
     }
 
     /**

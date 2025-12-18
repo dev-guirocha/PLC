@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\BichoResultado;
+use App\Services\BichoApostaValidatorService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -146,6 +147,39 @@ class ScrapeBichoCommand extends Command
             $this->info("   📝 Novos registros: {$salvos}");
             $this->info("   🔄 Registros atualizados: {$atualizados}");
             $this->info("   📅 Data: {$dataResultado}");
+            
+            // Processa apostas pendentes para os resultados salvos/atualizados
+            $this->info("🎲 Processando apostas pendentes...");
+            $validator = new BichoApostaValidatorService();
+            $apostasProcessadas = 0;
+            $apostasGanhadoras = 0;
+            $totalGanho = 0;
+            
+            foreach ($data['resultados'] as $resultado) {
+                $hora = str_pad($resultado['hora'], 2, '0', STR_PAD_LEFT);
+                $tipoSorteio = $resultado['tipo_sorteio'] ?? null;
+                
+                $resultadoModel = BichoResultado::whereDate('data_resultado', $dataResultado)
+                    ->where('hora_resultado', $hora . ':00:00')
+                    ->where('tipo_sorteio', $tipoSorteio)
+                    ->first();
+                
+                if ($resultadoModel) {
+                    $processamento = $validator->processarApostasParaResultado($resultadoModel);
+                    $apostasProcessadas += $processamento['processadas'];
+                    $apostasGanhadoras += $processamento['ganhadoras'];
+                    $totalGanho += $processamento['total_ganho'];
+                }
+            }
+            
+            if ($apostasProcessadas > 0) {
+                $this->info("✅ Apostas processadas!");
+                $this->info("   📊 Total processadas: {$apostasProcessadas}");
+                $this->info("   🎉 Apostas ganhadoras: {$apostasGanhadoras}");
+                $this->info("   💰 Total ganho: R$ " . number_format($totalGanho, 2, ',', '.'));
+            } else {
+                $this->info("   ℹ️  Nenhuma aposta pendente encontrada para os resultados salvos.");
+            }
             
             return 0;
             

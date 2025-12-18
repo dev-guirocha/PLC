@@ -47,6 +47,19 @@ class Kernel extends ConsoleKernel
         $schedule->command('bicho:scrape')
             ->dailyAt('21:05')
             ->withoutOverlapping();
+        
+        // Processa apostas pendentes automaticamente a cada 10 minutos
+        // Isso garante que apostas sejam processadas mesmo se algum resultado foi perdido
+        $schedule->command('bicho:processar-apostas')
+            ->everyTenMinutes()
+            ->withoutOverlapping()
+            ->appendOutputTo(storage_path('logs/bicho-apostas.log'));
+        
+        // Processa todas as apostas pendentes uma vez por dia (backup)
+        $schedule->command('bicho:processar-apostas --todas')
+            ->dailyAt('02:00')
+            ->withoutOverlapping()
+            ->appendOutputTo(storage_path('logs/bicho-apostas-backup.log'));
     }
 
     /**

@@ -58,10 +58,18 @@ else
     log "✓ Repositório íntegro"
 fi
 
-# 3. Limpar referências problemáticas
+# 3. Limpar referências problemáticas (mais agressivo)
 log "🧹 Limpando referências problemáticas..."
 rm -f .git/refs/remotes/origin/main 2>/dev/null
-log "✓ Referências limpas"
+rm -f .git/refs/remotes/origin/HEAD 2>/dev/null
+rm -rf .git/refs/remotes/origin/* 2>/dev/null
+log "✓ Referências remotas limpas"
+
+# 3.1. Limpar cache de objetos corrompidos
+log "🧹 Limpando cache de objetos..."
+rm -rf .git/objects/pack/*.idx 2>/dev/null || true
+git prune 2>/dev/null || true
+log "✓ Cache limpo"
 
 # 4. Reconstruir commit-graph
 log "🔄 Reconstruindo commit-graph..."
@@ -71,29 +79,71 @@ else
     warning "Não foi possível reconstruir commit-graph"
 fi
 
-# 5. Tentar fazer fetch novamente
-log "📥 Tentando fazer fetch do repositório remoto..."
-if git fetch origin 2>&1; then
-    log "✓ Fetch realizado com sucesso"
+# 5. Reconfigurar referências remotas
+log "🔧 Reconfigurando referências remotas..."
+REMOTE_URL=$(git config --get remote.origin.url)
+if [ -z "$REMOTE_URL" ]; then
+    warning "URL remota não encontrada. Verifique a configuração do Git."
 else
-    warning "Erro ao fazer fetch. Você pode precisar verificar a conexão ou credenciais."
+    info "URL remota: $REMOTE_URL"
+    # Remover e re-adicionar o remote
+    git remote remove origin 2>/dev/null || true
+    git remote add origin "$REMOTE_URL" 2>/dev/null || true
+    log "✓ Remote reconfigurado"
 fi
 
-# 6. Tentar fazer pull
+# 6. Tentar fazer fetch novamente (com prune)
+log "📥 Tentando fazer fetch do repositório remoto..."
+if git fetch origin --prune 2>&1; then
+    log "✓ Fetch realizado com sucesso"
+elif git fetch origin --prune --force 2>&1; then
+    log "✓ Fetch realizado com --force"
+else
+    warning "Erro ao fazer fetch. Tentando método alternativo..."
+    # Tentar fazer fetch sem verificação de objetos
+    git fetch origin --no-verify 2>&1 || warning "Fetch falhou completamente"
+fi
+
+# 6.1. Reconfigurar HEAD remoto
+log "🔧 Reconfigurando HEAD remoto..."
+git remote set-head origin -a 2>/dev/null || true
+
+# 7. Tentar fazer pull
 log "📥 Tentando fazer pull..."
 if git pull origin main 2>&1; then
     log "✓ Pull realizado com sucesso"
 elif git pull origin main --allow-unrelated-histories 2>&1; then
     log "✓ Pull realizado com --allow-unrelated-histories"
 else
-    warning "Não foi possível fazer pull. Você pode precisar fazer merge manualmente."
-    info "Tente executar: git pull origin main --allow-unrelated-histories"
+    warning "Não foi possível fazer pull. Tentando reset hard..."
+    info "⚠️  ATENÇÃO: Isso pode descartar mudanças locais não commitadas!"
+    read -p "Deseja fazer reset hard para origin/main? (s/N): " -n 1 -r
+    echo
+    if [[ $REPLY =~ ^[Ss]$ ]]; then
+        CURRENT_BRANCH=$(git branch --show-current)
+        if [ "$CURRENT_BRANCH" = "main" ]; then
+            git fetch origin main 2>&1
+            git reset --hard origin/main 2>&1 && log "✓ Reset hard realizado" || warning "Reset hard falhou"
+        else
+            warning "Você não está na branch main. Mudanças não aplicadas."
+        fi
+    else
+        info "Reset hard cancelado. Você pode precisar fazer merge manualmente."
+        info "Tente executar: git pull origin main --allow-unrelated-histories"
+    fi
 fi
 
-# 7. Verificar status final
+# 8. Verificar status final
 log "📊 Verificando status do repositório..."
-git status --short 2>&1 | head -10
+if git status --short 2>&1 | head -10; then
+    log "✓ Status verificado"
+else
+    warning "Erro ao verificar status"
+fi
 
 log "✅ Correção concluída!"
-info "Se ainda houver problemas, você pode precisar fazer um reset ou re-clone do repositório."
+info ""
+info "Se ainda houver problemas, você pode tentar:"
+info "  1. git reset --hard origin/main  (descarta mudanças locais)"
+info "  2. Fazer backup e re-clone: git clone $REMOTE_URL"
 

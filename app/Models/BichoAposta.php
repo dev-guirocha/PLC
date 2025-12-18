@@ -19,6 +19,8 @@ class BichoAposta extends Model
         'tipo_aposta',
         'premio',
         'horario',
+        'data_sorteio',
+        'hora_sorteio',
         'numeros',
         'tipo_valor',
         'valor',
@@ -32,6 +34,7 @@ class BichoAposta extends Model
 
     protected $casts = [
         'numeros' => 'array',
+        'data_sorteio' => 'date',
         'valor' => 'decimal:2',
         'valor_por_numero' => 'decimal:2',
         'valor_total' => 'decimal:2',
