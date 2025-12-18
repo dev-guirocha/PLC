@@ -56,7 +56,11 @@ class DiagnosticarApostaBichoCommand extends Command
         // Verifica se já passou o horário do sorteio
         if ($aposta->data_sorteio && $aposta->hora_sorteio) {
             try {
-                $dataHoraSorteio = Carbon::parse($aposta->data_sorteio . ' ' . $aposta->hora_sorteio);
+                // Pega apenas a data (sem hora) e concatena com a hora do sorteio
+                $dataFormatada = $aposta->data_sorteio instanceof \Carbon\Carbon 
+                    ? $aposta->data_sorteio->format('Y-m-d')
+                    : $aposta->data_sorteio;
+                $dataHoraSorteio = Carbon::parse($dataFormatada . ' ' . $aposta->hora_sorteio);
                 $agora = Carbon::now();
                 
                 $this->info("⏰ Horário do sorteio: {$dataHoraSorteio->format('Y-m-d H:i:s')}");
