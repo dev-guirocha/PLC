@@ -154,13 +154,51 @@ class DiagnosticarApostaBichoCommand extends Command
         
         // Mostra detalhes da validação para debug
         $this->newLine();
-        $this->info("📊 Detalhes da validação:");
-        $numeroResultado = $this->obterNumeroDoPremio($resultado, (int) preg_replace('/[^0-9]/', '', $aposta->premio));
+        $this->info("📊 Explicação detalhada da validação:");
+        $premioNumero = (int) preg_replace('/[^0-9]/', '', $aposta->premio);
+        $numeroResultado = $this->obterNumeroDoPremio($resultado, $premioNumero);
         $numeroResultadoLimpo = $this->extrairNumero($numeroResultado);
-        $this->line("   Número do resultado (1º prêmio): {$numeroResultado}");
-        $this->line("   Número limpo: {$numeroResultadoLimpo}");
-        $this->line("   Dezena do resultado: " . substr(str_pad($numeroResultadoLimpo, 2, '0', STR_PAD_LEFT), -2));
-        $this->line("   Números apostados: " . implode(', ', $aposta->numeros ?? []));
+        
+        $tipoAposta = strtoupper($aposta->tipo_aposta);
+        $dezenaResultado = $this->calcularDezena($numeroResultadoLimpo, $tipoAposta);
+        
+        $this->line("");
+        $this->line("   🎯 Tipo de aposta: {$aposta->tipo_aposta}");
+        $this->line("   🏆 Prêmio escolhido: {$aposta->premio} ({$premioNumero}º lugar)");
+        $this->line("   📋 Número completo do {$premioNumero}º lugar: {$numeroResultado}");
+        $this->line("   🔢 Número limpo (sem animal): {$numeroResultadoLimpo}");
+        
+        if ($tipoAposta === 'DEZENA') {
+            $this->line("   ✂️  Dezena extraída (últimos 2 dígitos): {$dezenaResultado}");
+        } elseif ($tipoAposta === 'CENTENA') {
+            $this->line("   ✂️  Centena extraída (últimos 3 dígitos): {$dezenaResultado}");
+        } elseif ($tipoAposta === 'MILHAR') {
+            $this->line("   ✂️  Milhar extraído (últimos 4 dígitos): {$dezenaResultado}");
+        } elseif ($tipoAposta === 'UNIDADE') {
+            $this->line("   ✂️  Unidade extraída (último dígito): {$dezenaResultado}");
+        }
+        
+        $this->line("");
+        $this->line("   📝 Números apostados: " . implode(', ', $aposta->numeros ?? []));
+        $this->line("");
+        
+        // Mostra comparação número por número
+        $this->info("   🔍 Comparação número por número:");
+        $numerosApostados = $aposta->numeros ?? [];
+        foreach ($numerosApostados as $numeroApostado) {
+            $numeroNormalizado = $this->normalizarNumeroParaComparacao($numeroApostado, $tipoAposta);
+            $ganhou = ($numeroNormalizado === $dezenaResultado);
+            $status = $ganhou ? '✅ GANHOU' : '❌ Não ganhou';
+            $this->line("      • Apostou: {$numeroApostado} (normalizado: {$numeroNormalizado}) → {$status}");
+        }
+        
+        $this->line("");
+        if (!$validacao['ganhou']) {
+            $this->warn("   ❌ Nenhum número apostado corresponde à {$tipoAposta} do resultado ({$dezenaResultado})");
+            $this->line("   💡 Para ganhar em {$aposta->tipo_aposta}, você precisa acertar os últimos dígitos do número do {$premioNumero}º lugar");
+        } else {
+            $this->info("   ✅ Pelo menos um número apostado corresponde à {$tipoAposta} do resultado!");
+        }
         
         // Se a aposta ainda está pendente, processa
         if ($aposta->resultado_status === 'pendente') {
@@ -214,5 +252,39 @@ class DiagnosticarApostaBichoCommand extends Command
         }
         
         return $numeroCompleto;
+    }
+    
+    private function calcularDezena(string $numero, string $tipoAposta): string
+    {
+        switch (strtoupper($tipoAposta)) {
+            case 'MILHAR':
+                return substr(str_pad($numero, 4, '0', STR_PAD_LEFT), -4);
+            case 'CENTENA':
+                return substr(str_pad($numero, 3, '0', STR_PAD_LEFT), -3);
+            case 'DEZENA':
+                return substr(str_pad($numero, 2, '0', STR_PAD_LEFT), -2);
+            case 'UNIDADE':
+                return substr($numero, -1);
+            default:
+                return $numero;
+        }
+    }
+    
+    private function normalizarNumeroParaComparacao(string $numero, string $tipoAposta): string
+    {
+        $numero = trim($numero);
+        
+        switch (strtoupper($tipoAposta)) {
+            case 'MILHAR':
+                return str_pad($numero, 4, '0', STR_PAD_LEFT);
+            case 'CENTENA':
+                return str_pad($numero, 3, '0', STR_PAD_LEFT);
+            case 'DEZENA':
+                return str_pad($numero, 2, '0', STR_PAD_LEFT);
+            case 'UNIDADE':
+                return substr(str_pad($numero, 1, '0', STR_PAD_LEFT), -1);
+            default:
+                return $numero;
+        }
     }
 }
