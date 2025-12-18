@@ -482,7 +482,7 @@
                                     min="{{ \Carbon\Carbon::today()->format('Y-m-d') }}"
                                     max="{{ \Carbon\Carbon::today()->addDays(7)->format('Y-m-d') }}"
                                     class="w-full px-4 py-2 rounded-lg border input-field text-white"
-                                    style="color-scheme: dark;"
+                                    style="color-scheme: dark; color: white !important;"
                                     onchange="atualizarDataSorteio()"
                                 >
                                 <input type="hidden" id="data_sorteio" name="data_sorteio" value="{{ \Carbon\Carbon::today()->format('Y-m-d') }}">
@@ -1503,14 +1503,38 @@
     
     /* Estilo para o ícone do calendário ficar branco */
     input[type="date"]::-webkit-calendar-picker-indicator {
-        filter: invert(1) brightness(2);
+        filter: invert(1) brightness(1.5) contrast(1.2);
         cursor: pointer;
         opacity: 1;
+        background: transparent;
+        color: white;
+    }
+    
+    input[type="date"]::-webkit-calendar-picker-indicator:hover {
+        filter: invert(1) brightness(2);
     }
     
     input[type="date"]::-webkit-inner-spin-button,
     input[type="date"]::-webkit-clear-button {
-        filter: invert(1);
+        filter: invert(1) brightness(1.5);
+        opacity: 1;
+    }
+    
+    /* Para Firefox */
+    input[type="date"] {
+        color-scheme: dark;
+    }
+    
+    /* Estilo do campo de data para garantir texto branco */
+    input[type="date"] {
+        color: white !important;
+    }
+    
+    input[type="date"]::-webkit-datetime-edit-text,
+    input[type="date"]::-webkit-datetime-edit-month-field,
+    input[type="date"]::-webkit-datetime-edit-day-field,
+    input[type="date"]::-webkit-datetime-edit-year-field {
+        color: white !important;
     }
     
     /* Wizard Styles */
