@@ -1501,17 +1501,19 @@
         transform: scale(1.02);
     }
     
-    /* Estilo para o ícone do calendário ficar branco */
-    input[type="date"]::-webkit-calendar-picker-indicator {
-        filter: invert(1) brightness(1.5) contrast(1.2);
+    /* Estilo para o ícone do calendário ficar branco - regra mais específica */
+    #data_sorteio_input::-webkit-calendar-picker-indicator,
+    input[type="date"].input-field::-webkit-calendar-picker-indicator,
+    input[type="date"].text-white::-webkit-calendar-picker-indicator {
+        filter: invert(1) brightness(1.8) contrast(1.3) !important;
         cursor: pointer;
-        opacity: 1;
-        background: transparent;
-        color: white;
+        opacity: 1 !important;
+        background: transparent !important;
     }
     
-    input[type="date"]::-webkit-calendar-picker-indicator:hover {
-        filter: invert(1) brightness(2);
+    #data_sorteio_input::-webkit-calendar-picker-indicator:hover,
+    input[type="date"].input-field::-webkit-calendar-picker-indicator:hover {
+        filter: invert(1) brightness(2.2) !important;
     }
     
     input[type="date"]::-webkit-inner-spin-button,
@@ -1525,16 +1527,35 @@
         color-scheme: dark;
     }
     
-    /* Estilo do campo de data para garantir texto branco */
-    input[type="date"] {
+    /* Estilo do campo de data para garantir texto branco - regra mais específica */
+    #data_sorteio_input,
+    #data_sorteio_input.input-field,
+    input[type="date"]#data_sorteio_input {
         color: white !important;
+        -webkit-text-fill-color: white !important;
     }
     
-    input[type="date"]::-webkit-datetime-edit-text,
-    input[type="date"]::-webkit-datetime-edit-month-field,
-    input[type="date"]::-webkit-datetime-edit-day-field,
-    input[type="date"]::-webkit-datetime-edit-year-field {
+    #data_sorteio_input::-webkit-datetime-edit-text,
+    #data_sorteio_input::-webkit-datetime-edit-month-field,
+    #data_sorteio_input::-webkit-datetime-edit-day-field,
+    #data_sorteio_input::-webkit-datetime-edit-year-field {
         color: white !important;
+        -webkit-text-fill-color: white !important;
+    }
+    
+    /* Fallback para outros inputs de data */
+    input[type="date"].input-field,
+    input[type="date"].text-white {
+        color: white !important;
+        -webkit-text-fill-color: white !important;
+    }
+    
+    input[type="date"].input-field::-webkit-datetime-edit-text,
+    input[type="date"].input-field::-webkit-datetime-edit-month-field,
+    input[type="date"].input-field::-webkit-datetime-edit-day-field,
+    input[type="date"].input-field::-webkit-datetime-edit-year-field {
+        color: white !important;
+        -webkit-text-fill-color: white !important;
     }
     
     /* Wizard Styles */
