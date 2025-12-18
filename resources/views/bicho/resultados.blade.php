@@ -467,6 +467,26 @@
                         </div>
                             <input type="hidden" id="tipo_sorteio" name="tipo_sorteio" required>
                             <input type="hidden" id="horario" name="horario" required>
+                            <input type="hidden" id="hora_sorteio" name="hora_sorteio">
+                            
+                            <!-- Campo de Data do Sorteio -->
+                            <div class="mt-4">
+                                <label for="data_sorteio_input" class="block text-sm font-medium mb-2 text-white">
+                                    📅 Data do Sorteio
+                                </label>
+                                <input 
+                                    type="date" 
+                                    id="data_sorteio_input" 
+                                    name="data_sorteio_input"
+                                    value="{{ \Carbon\Carbon::today()->format('Y-m-d') }}"
+                                    min="{{ \Carbon\Carbon::today()->format('Y-m-d') }}"
+                                    max="{{ \Carbon\Carbon::today()->addDays(7)->format('Y-m-d') }}"
+                                    class="w-full px-4 py-2 rounded-lg border input-field text-white"
+                                    style="color-scheme: dark;"
+                                    onchange="atualizarDataSorteio()"
+                                >
+                                <input type="hidden" id="data_sorteio" name="data_sorteio" value="{{ \Carbon\Carbon::today()->format('Y-m-d') }}">
+                            </div>
                             
                             <!-- Mostra o horário selecionado -->
                             <div id="horario-selecionado" class="mt-4 p-4 rounded-lg hidden" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
@@ -765,6 +785,10 @@
                         
                         <div class="mb-6 p-6 rounded-lg" style="background-color: {{ $custom['card_color'] ?? '#1e2319' }}; border: 2px solid {{ $custom['ci-primary-color'] ?? '#03fc77' }};">
                             <div class="space-y-3">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-400">📅 Data do Sorteio:</span>
+                                    <span class="text-white font-bold" id="resumo-data-sorteio">-</span>
+                                </div>
                                 <div class="flex justify-between">
                                     <span class="text-gray-400">⏰ Horário:</span>
                                     <span class="text-white font-bold" id="resumo-horario">-</span>
@@ -1280,7 +1304,29 @@
         atualizarResumo();
     }
 
+    function atualizarDataSorteio() {
+        const dataInput = document.getElementById('data_sorteio_input');
+        const dataHidden = document.getElementById('data_sorteio');
+        if (dataInput && dataHidden) {
+            dataHidden.value = dataInput.value;
+            atualizarResumo();
+        }
+    }
+
     function atualizarResumo() {
+        // Formata e exibe a data do sorteio
+        const dataSorteioInput = document.getElementById('data_sorteio');
+        let dataSorteioFormatada = '-';
+        if (dataSorteioInput && dataSorteioInput.value) {
+            const data = new Date(dataSorteioInput.value + 'T00:00:00');
+            dataSorteioFormatada = data.toLocaleDateString('pt-BR', { 
+                day: '2-digit', 
+                month: '2-digit', 
+                year: 'numeric' 
+            });
+        }
+        document.getElementById('resumo-data-sorteio').textContent = dataSorteioFormatada;
+        
         const tipoSorteio = document.getElementById('tipo_sorteio').value;
         const horario = document.getElementById('horario').value || horariosPorTipo[tipoSorteio] || '-';
         document.getElementById('resumo-horario').textContent = horario;
@@ -1354,9 +1400,22 @@
         const tipoSorteio = document.getElementById('tipo_sorteio').value;
         const horario = document.getElementById('horario').value || horariosPorTipo[tipoSorteio] || '';
         
+        // Normaliza hora do sorteio para formato HH:MM:SS
+        let horaSorteio = horario;
+        if (horaSorteio && !horaSorteio.includes(':')) {
+            horaSorteio = horaSorteio.padStart(2, '0') + ':00:00';
+        } else if (horaSorteio && horaSorteio.split(':').length === 2) {
+            horaSorteio = horaSorteio + ':00';
+        }
+        
+        // Atualiza campo oculto de hora_sorteio
+        document.getElementById('hora_sorteio').value = horaSorteio;
+        
         const formData = {
             origem: origem,
             horario: horario,
+            data_sorteio: document.getElementById('data_sorteio').value,
+            hora_sorteio: horaSorteio,
             tipo_sorteio: tipoSorteio,
             tipo_aposta: document.getElementById('tipo_aposta').value,
             premio: document.getElementById('premio').value,
