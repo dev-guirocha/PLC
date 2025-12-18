@@ -1503,8 +1503,9 @@
     
     /* Estilo para o ícone do calendário ficar branco */
     input[type="date"]::-webkit-calendar-picker-indicator {
-        filter: invert(1);
+        filter: invert(1) brightness(2);
         cursor: pointer;
+        opacity: 1;
     }
     
     input[type="date"]::-webkit-inner-spin-button,
