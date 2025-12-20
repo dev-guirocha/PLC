@@ -24,6 +24,12 @@ class BichoApostaController extends Controller
         'Nacional',
         'Look/Goias',
     ];
+    
+    // Origens que só podem apostar na quarta e sábado às 20:00
+    private const ORIGENS_QUARTA_SABADO = [
+        'Rio/Federal',
+        'Maluquinha',
+    ];
 
     /**
      * Lista comprovantes (apostas) do usuário autenticado.
@@ -113,6 +119,52 @@ class BichoApostaController extends Controller
             // Calcula data e hora do sorteio
             $dataSorteio = $validated['data_sorteio'] ?? \Carbon\Carbon::today()->format('Y-m-d');
             $horaSorteio = $this->normalizarHoraSorteio($validated['hora_sorteio'] ?? $validated['horario'] ?? null);
+
+            // Validação especial para origens Rio/Federal e Maluquinha
+            if (in_array($validated['origem'], self::ORIGENS_QUARTA_SABADO, true)) {
+                $agora = \Carbon\Carbon::now();
+                
+                // O horário do sorteio sempre será 20:00
+                $horaSorteio = '20:00:00';
+                
+                // Calcula a próxima quarta ou sábado às 20:00
+                // Se o usuário informou uma data, usa ela como base, senão usa hoje
+                $dataBase = $dataSorteio instanceof \Carbon\Carbon 
+                    ? $dataSorteio
+                    : ($dataSorteio ? \Carbon\Carbon::parse($dataSorteio) : $agora->copy());
+                
+                // Se informou horário diferente de 20:00, retorna erro
+                if ($validated['hora_sorteio'] || $validated['horario']) {
+                    $horaInformada = $this->normalizarHoraSorteio($validated['hora_sorteio'] ?? $validated['horario']);
+                    if ($horaInformada && substr($horaInformada, 0, 5) !== '20:00') {
+                        return response()->json([
+                            'error' => 'Para a origem "' . $validated['origem'] . '", o sorteio ocorre apenas às 20:00.',
+                            'origem' => $validated['origem'],
+                            'horario_informado' => substr($horaInformada, 0, 5),
+                            'horario_esperado' => '20:00',
+                        ], 422);
+                    }
+                }
+                
+                // Calcula a próxima quarta ou sábado
+                $dataSorteioCalculada = $this->calcularProximaQuartaOuSabado($dataBase, $agora);
+                
+                // Verifica se ainda pode apostar (até 19:59 do dia do sorteio)
+                $dataHoraLimite = $dataSorteioCalculada->copy()->setTime(19, 59, 59);
+                
+                if ($agora->gt($dataHoraLimite) && $agora->format('Y-m-d') === $dataSorteioCalculada->format('Y-m-d')) {
+                    return response()->json([
+                        'error' => 'Para a origem "' . $validated['origem'] . '", as apostas são permitidas apenas até 19:59 do dia do sorteio.',
+                        'origem' => $validated['origem'],
+                        'data_sorteio' => $dataSorteioCalculada->format('Y-m-d'),
+                        'horario_limite' => '19:59',
+                        'horario_atual' => $agora->format('H:i:s'),
+                    ], 422);
+                }
+                
+                // Atualiza a data do sorteio para a quarta ou sábado calculada
+                $dataSorteio = $dataSorteioCalculada->format('Y-m-d');
+            }
 
             // Valida se o horário do sorteio já passou (impede apostas em sorteios que já aconteceram)
             if ($horaSorteio) {
@@ -334,6 +386,63 @@ class BichoApostaController extends Controller
         if ($restante > 0) {
             throw new \RuntimeException('Saldo insuficiente');
         }
+    }
+    
+    /**
+     * Calcula a próxima quarta ou sábado às 20:00
+     * Lógica:
+     * - Se hoje é quarta ou sábado e ainda não passou das 19:59, retorna hoje
+     * - Se hoje é quarta e já passou das 19:59, retorna o próximo sábado
+     * - Se hoje é sábado e já passou das 19:59, retorna a próxima quarta
+     * - Se hoje é outro dia, retorna a próxima quarta ou sábado (o que vier primeiro)
+     */
+    private function calcularProximaQuartaOuSabado(\Carbon\Carbon $dataBase, \Carbon\Carbon $agora): \Carbon\Carbon
+    {
+        $hoje = $agora->copy();
+        $diaSemanaHoje = $hoje->dayOfWeek; // 0 = domingo, 3 = quarta, 6 = sábado
+        $limiteHoje = $hoje->copy()->setTime(19, 59, 59);
+        
+        // Se hoje é quarta ou sábado e ainda não passou das 19:59
+        if (($diaSemanaHoje === 3 || $diaSemanaHoje === 6) && $agora->lte($limiteHoje)) {
+            return $hoje->copy()->setTime(20, 0, 0);
+        }
+        
+        // Se hoje é quarta e já passou das 19:59, próxima é sábado
+        if ($diaSemanaHoje === 3 && $agora->gt($limiteHoje)) {
+            $proximoSabado = $hoje->copy()->addDays(3); // Quarta + 3 = Sábado
+            return $proximoSabado->setTime(20, 0, 0);
+        }
+        
+        // Se hoje é sábado e já passou das 19:59, próxima é quarta
+        if ($diaSemanaHoje === 6 && $agora->gt($limiteHoje)) {
+            $proximaQuarta = $hoje->copy()->addDays(4); // Sábado + 4 = Quarta
+            return $proximaQuarta->setTime(20, 0, 0);
+        }
+        
+        // Se hoje é outro dia, procura a próxima quarta ou sábado (o que vier primeiro)
+        $data = $hoje->copy()->addDay(); // Começa do amanhã
+        
+        while (true) {
+            $diaSemana = $data->dayOfWeek;
+            
+            if ($diaSemana === 3 || $diaSemana === 6) {
+                return $data->copy()->setTime(20, 0, 0);
+            }
+            
+            $data->addDay();
+            
+            // Segurança: não deve passar de 7 dias
+            if ($data->diffInDays($hoje) > 7) {
+                break;
+            }
+        }
+        
+        // Fallback: retorna a próxima quarta
+        $proximaQuarta = $hoje->copy();
+        while ($proximaQuarta->dayOfWeek !== 3) {
+            $proximaQuarta->addDay();
+        }
+        return $proximaQuarta->setTime(20, 0, 0);
     }
 }
 
