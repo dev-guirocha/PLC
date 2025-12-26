@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+
+/.idea
+/.vscode
+
+/node_modules
+/vendor
+/Banco de dados.sql
+/bicho_resultados.json
+
+/.phpunit.result.cache
+/public/hot
+/public/storage
+/storage/*.key
+/storage/framework/cache/data
+/storage/framework/sessions
+/storage/framework/views
+/storage/logs
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
